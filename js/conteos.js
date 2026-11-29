@@ -112,7 +112,7 @@ window.conteoCargarClientes = conteoCargarClientes;
 window.conteoCargarClientesConteo = conteoCargarClientes;
 
 // --- IMPRESORAS ---
-function conteoCargarImpresorasConteo(){
+function conteoCargarImpresoras(){
   var codigo = conteoCodigoCliente();
   var tbody = document.getElementById('listaImpresorasConteo');
   var info = document.getElementById('cInfoCliente');
@@ -139,8 +139,8 @@ function conteoCargarImpresorasConteo(){
       }
       if(typeof DB === 'undefined') window.DB = {};
       DB.impresoras = arr;
-      conteoCargarImpresorasConteo();
-    }).catch(function(){ setTimeout(conteoCargarImpresorasConteo, 1000); });
+      conteoCargarImpresoras();
+    }).catch(function(){ setTimeout(conteoCargarImpresoras, 1000); });
     return;
   }
   var codigoUpper = codigo.toUpperCase();
@@ -170,7 +170,7 @@ function conteoCargarImpresorasConteo(){
   });
   conteoMostrarConteosGuardadosConteo();
 }
-window.conteoCargarImpresorasConteo = conteoCargarImpresorasConteo;
+window.conteoCargarImpresoras = conteoCargarImpresoras;
 
 function conteoSeleccionarImpresoraConteo(serie){
   var codigo = conteoCodigoCliente();
