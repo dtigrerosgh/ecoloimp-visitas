@@ -880,7 +880,7 @@ async function enviarCorreoVisita(){
 
   }catch(err){
     console.error(err);
-    alertaError(('❌ ECOLOIMP',"Error: " + err.message);
+    alertaError('❌ ECOLOIMP','Error: ' + err.message);
     const elMsg = document.getElementById("vMessage");
     if(elMsg){ elMsg.style.color = "red"; elMsg.textContent = "Error: " + err.message; }
   }
