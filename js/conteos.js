@@ -6,36 +6,46 @@ let listaImpresorasConteoActual = [];
 function conteoCargarClientes(){
   var sel = document.getElementById('cCliente');
   if(!sel) return;
-
-  // Debug para celular - lo ves en pantalla
   var debug = document.getElementById('cInfoCliente');
 
-  // Si DB aún no existe, reintenta hasta 30 veces
-  if(typeof DB === 'undefined' || !DB.clientes || !DB.clientes.length){
-    if(debug) debug.textContent = '⏳ Cargando clientes... DB=' + (typeof DB) + ' clientes=' + (typeof DB !== 'undefined' && DB.clientes ? DB.clientes.length : 0);
-    console.log('CONTEO CELULAR: DB no listo, reintentando...', typeof DB, DB?.clientes?.length);
-    setTimeout(conteoCargarClientes, 800);
+  // 1. Si DB ya está, úsalo
+  if(typeof DB !== 'undefined' && DB.clientes && DB.clientes.length){
+    conteoPintarClientesConteo(DB.clientes);
     return;
   }
 
-  console.log('CONTEO CELULAR: OK clientes=', DB.clientes.length, DB.clientes[0]);
+  // 2. Si DB NO llega en celular, lo busca directo del archivo - ESTO ES LO QUE FALTA EN MÓVIL
+  if(debug) debug.textContent = '⏳ Cargando clientes desde servidor... (móvil)';
+  
+  // Evita que se llame 100 veces
+  if(window._conteoCargandoFallback) return;
+  window._conteoCargandoFallback = true;
 
-  sel.innerHTML = '<option value="">-- Seleccione Cliente --</option>';
-  DB.clientes.forEach(function(c){
-    var codigo = String(c.codigo || c.id || c.cliente || c.cod || c.codigoCliente || '').trim();
-    var nombre = c.nombre || c.razonSocial || c.empresa || c.nombreCliente || codigo;
-    if(!codigo) return;
-    var opt = document.createElement('option');
-    opt.value = codigo;
-    opt.textContent = nombre + ' (' + codigo + ')';
-    opt.dataset.nombre = nombre;
-    sel.appendChild(opt);
-  });
-  if(debug) debug.textContent = '✅ ' + DB.clientes.length + ' clientes cargados';
-  var f = document.getElementById('cFecha');
-  if(f && !f.value) f.value = new Date().toISOString().slice(0,10);
+  fetch('data/clientes.txt?_=' + Date.now())
+    .then(function(r){ 
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text(); 
+    })
+    .then(function(texto){
+      window._conteoCargandoFallback = false;
+      var clientes = conteoParsearClientesTxtConteo(texto);
+      if(clientes.length){
+        // Guarda en DB para que el resto de la app lo use
+        if(typeof DB === 'undefined') window.DB = {};
+        DB.clientes = clientes;
+        conteoPintarClientesConteo(clientes);
+      } else {
+        if(debug) debug.textContent = '⚠️ Archivo clientes.txt vacío o con otro formato. Revisa data/clientes.txt';
+      }
+    })
+    .catch(function(err){
+      window._conteoCargandoFallback = false;
+      if(debug) debug.textContent = '❌ No pude cargar clientes en celular: ' + err.message + ' - ¿Abriste desde GitHub Pages o desde archivo descargado?';
+      console.log('CONTEO MÓVIL ERROR FETCH:', err);
+      // Reintenta con DB por si llega tarde
+      setTimeout(conteoCargarClientes, 1500);
+    });
 }
-window.conteoCargarClientes = conteoCargarClientes;
 
 // CADA VEZ QUE ENTRAS A CONTEO, VUELVE A CARGAR
 // Esto es lo que falta en celular
