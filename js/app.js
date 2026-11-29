@@ -1,6 +1,6 @@
 window.DB = window.DB || { usuarios:[], clientes:[], bodegas:[], tecnicos:[], impresoras:[], inventarios:[], productos:[] };
-//const gcorreo = "administracion@ecoloimp.com, servicio@ecoloimp.com";
-const gcorreo = "dennistigreros@gmail.com";
+const gcorreo = "administracion@ecoloimp.com, servicio@ecoloimp.com";
+//const gcorreo = "dennistigreros@gmail.com";
 const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwhsoiMq7lPCBwWb1jIiVTAJ5fnSa4rE9jZiqlLP38vE3hh0bcNa4r0JuwFnrpQhBt2/exec";
 
 const esc=s=>(s??"").toString().replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
@@ -177,3 +177,46 @@ function cerrarDrawer(){
 }
 // Para que no falle si algo llama a toggleMenu viejo
 function toggleMenu(){}
+
+// ===== MODAL DINÁMICO QUE REEMPLAZA A TODOS LOS alert() =====
+function mostrarModalDinamico(tituloDinamico, mensaje, colorFondo){
+  var viejo = document.getElementById('modalDinamicoECOLOIMP');
+  if(viejo) viejo.remove();
+
+  var overlay = document.createElement('div');
+  overlay.id = 'modalDinamicoECOLOIMP';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+  overlay.onclick = function(){ overlay.remove(); };
+
+  var caja = document.createElement('div');
+  caja.style.cssText = 'background:#fff;border-radius:16px;width:100%;max-width:400px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.3)';
+  caja.onclick = function(e){ e.stopPropagation(); };
+
+  var titulo = document.createElement('div');
+  titulo.style.cssText = 'background:' + (colorFondo || '#18A957') + ';color:#fff;padding:16px;font-weight:900;font-size:15px;text-align:center;line-height:1.3';
+  titulo.textContent = tituloDinamico; // <-- título dinámico, sin título del navegador
+
+  var texto = document.createElement('div');
+  texto.style.cssText = 'padding:20px;text-align:center;font-size:15px;color:#334155;line-height:1.5';
+  texto.innerHTML = mensaje;
+
+  var btn = document.createElement('button');
+  btn.style.cssText = 'display:block;width:calc(100% - 32px);margin:0 16px 16px;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer';
+  btn.textContent = 'Entendido';
+  btn.onclick = function(){ overlay.remove(); };
+
+  caja.appendChild(titulo);
+  caja.appendChild(texto);
+  caja.appendChild(btn);
+  overlay.appendChild(caja);
+  document.body.appendChild(overlay);
+}
+window.mostrarModalDinamico = mostrarModalDinamico;
+
+// Atajos para que sea más corto
+function alertaExito(titulo, mensaje){ mostrarModalDinamico(titulo, mensaje, '#18A957'); }
+function alertaError(titulo, mensaje){ mostrarModalDinamico(titulo, mensaje, '#ef4444'); }
+function alertaAviso(titulo, mensaje){ mostrarModalDinamico(titulo, mensaje, '#f59e0b'); }
+window.alertaExito = alertaExito;
+window.alertaError = alertaError;
+window.alertaAviso = alertaAviso;
