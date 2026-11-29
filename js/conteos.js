@@ -3,33 +3,54 @@ let impresoraConteoSel = null;
 let listaImpresorasConteoActual = [];
 
 // --- CLIENTES DESDE DB.clientes ---
-function conteoCargarClientesConteo(){
+function conteoCargarClientes(){
   var sel = document.getElementById('cCliente');
   if(!sel) return;
 
+  // Debug para celular - lo ves en pantalla
+  var debug = document.getElementById('cInfoCliente');
+
+  // Si DB aún no existe, reintenta hasta 30 veces
   if(typeof DB === 'undefined' || !DB.clientes || !DB.clientes.length){
-    sel.innerHTML = '<option value="">-- Cargando clientes... --</option>';
-    setTimeout(conteoCargarClientesConteo, 800);
+    if(debug) debug.textContent = '⏳ Cargando clientes... DB=' + (typeof DB) + ' clientes=' + (typeof DB !== 'undefined' && DB.clientes ? DB.clientes.length : 0);
+    console.log('CONTEO CELULAR: DB no listo, reintentando...', typeof DB, DB?.clientes?.length);
+    setTimeout(conteoCargarClientes, 800);
     return;
   }
 
-  sel.innerHTML = '<option value="">-- Seleccione Cliente --</option>';
+  console.log('CONTEO CELULAR: OK clientes=', DB.clientes.length, DB.clientes[0]);
 
+  sel.innerHTML = '<option value="">-- Seleccione Cliente --</option>';
   DB.clientes.forEach(function(c){
-    var codigo = c.codigo || c.id || c.cliente || c.cod || '';
+    var codigo = String(c.codigo || c.id || c.cliente || c.cod || c.codigoCliente || '').trim();
     var nombre = c.nombre || c.razonSocial || c.empresa || c.nombreCliente || codigo;
     if(!codigo) return;
     var opt = document.createElement('option');
-    opt.value = String(codigo).trim();
+    opt.value = codigo;
     opt.textContent = nombre + ' (' + codigo + ')';
     opt.dataset.nombre = nombre;
     sel.appendChild(opt);
   });
-
+  if(debug) debug.textContent = '✅ ' + DB.clientes.length + ' clientes cargados';
   var f = document.getElementById('cFecha');
   if(f && !f.value) f.value = new Date().toISOString().slice(0,10);
 }
-window.conteoCargarClientesConteo = conteoCargarClientesConteo;
+window.conteoCargarClientes = conteoCargarClientes;
+
+// CADA VEZ QUE ENTRAS A CONTEO, VUELVE A CARGAR
+// Esto es lo que falta en celular
+document.addEventListener('DOMContentLoaded', function(){
+  // Intento inicial
+  setTimeout(conteoCargarClientesConteo, 500);
+  // Si el usuario navega a Conteo después, también
+  var observer = new MutationObserver(function(){
+    var pg = document.getElementById('pg-conteo');
+    if(pg && pg.classList.contains('active')){
+      conteoCargarClientesConteo();
+    }
+  });
+  if(document.getElementById('pg-conteo')) observer.observe(document.getElementById('pg-conteo'), { attributes: true, attributeFilter: ['class'] });
+});
 
 function conteoCodigoClienteConteo(){
   var sel = document.getElementById('cCliente');
