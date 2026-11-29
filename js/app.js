@@ -94,7 +94,7 @@ async function initApp(){
     
     console.log('CARGADO:', DB.clientes.length,'clientes', DB.impresoras.length,'impresoras');
     
-    // PINTAR CLIENTES EN EL SELECT
+    // PINTAR CLIENTES EN EL SELECT VISITA
     const sel = document.getElementById('vCliente');
     if(sel){
       sel.innerHTML = '<option value="">-- Seleccione un cliente --</option>';
@@ -107,6 +107,20 @@ async function initApp(){
       console.log('Select vCliente llenado con', DB.clientes.length);
     }
     
+    // PINTAR CLIENTES EN EL SELECT VISITA
+    const selconteo = document.getElementById('cCliente');
+    if(selconteo){
+      selconteo.innerHTML = '<option value="">-- Seleccione un cliente --</option>';
+      DB.clientes.forEach(cl=>{
+        const opt = document.createElement('option');
+        opt.value = cl.id;
+        opt.textContent = cl.id + ' - ' + cl.nombre;
+        selconteo.appendChild(opt);
+      });
+      console.log('Select cCliente llenado con', DB.clientes.length);
+    }
+
+
     // KPIs bienvenida
     document.getElementById('kpiUsuarios').textContent = DB.usuarios.length;
     document.getElementById('kpiCli').textContent = DB.clientes.length;
