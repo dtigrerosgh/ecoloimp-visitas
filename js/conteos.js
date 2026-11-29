@@ -46,13 +46,13 @@ document.addEventListener('DOMContentLoaded', function(){
   var observer = new MutationObserver(function(){
     var pg = document.getElementById('pg-conteo');
     if(pg && pg.classList.contains('active')){
-      conteoCargarClientesConteo();
+      conteoCargarClientes();
     }
   });
   if(document.getElementById('pg-conteo')) observer.observe(document.getElementById('pg-conteo'), { attributes: true, attributeFilter: ['class'] });
 });
 
-function conteoCodigoClienteConteo(){
+function conteoCodigoCliente(){
   var sel = document.getElementById('cCliente');
   return sel ? String(sel.value || '').trim() : '';
 }
@@ -64,7 +64,7 @@ function conteoNombreClienteConteo(){
 
 // --- IMPRESORAS FILTRADAS DESDE DB.impresoras ---
 function conteoCargarImpresorasConteo(){
-  var codigo = conteoCodigoClienteConteo();
+  var codigo = conteoCodigoCliente();
   var tbody = document.getElementById('listaImpresorasConteo');
   var info = document.getElementById('cInfoCliente');
   var form = document.getElementById('formConteo');
@@ -118,7 +118,7 @@ window.conteoCargarImpresorasConteo = conteoCargarImpresorasConteo;
 
 // AL SELECCIONAR - APARECE EL FORM
 function conteoSeleccionarImpresoraConteo(serie){
-  var codigo = conteoCodigoClienteConteo();
+  var codigo = conteoCodigoCliente();
   if(!codigo){ alert('Primero selecciona un cliente.'); return; }
   impresoraConteoSel = String(serie || '').trim();
 
@@ -147,7 +147,7 @@ window.conteoSeleccionarImpresoraConteo = conteoSeleccionarImpresoraConteo;
 
 // GUARDA EL CONTEO DE LA IMPRESORA SELECCIONADA
 function conteoGuardarConteo(){
-  var codigo = conteoCodigoClienteConteo();
+  var codigo = conteoCodigoCliente();
   if(!codigo){ alert('Selecciona un cliente.'); return; }
   if(!impresoraConteoSel){ alert('Toca una impresora de la lista.'); return; }
   var negro = parseInt(document.getElementById('cNegro')?.value || '0', 10) || 0;
@@ -173,7 +173,7 @@ window.conteoGuardarConteo = conteoGuardarConteo;
 
 // Guarda SOLO esa fila
 function conteoGuardarConteoFilaConteo(serie){
-  var codigo = conteoCodigoClienteConteo();
+  var codigo = conteoCodigoCliente();
   if(!codigo){ alert('Selecciona un cliente.'); return; }
   var safe = String(serie).replace(/[^a-zA-Z0-9]/g, '_');
   var negro = parseInt(document.getElementById('cNegro_' + safe)?.value || '0', 10) || 0;
@@ -205,7 +205,7 @@ function conteoGuardarConteoFilaConteo(serie){
 window.conteoGuardarConteoFilaConteo = conteoGuardarConteoFilaConteo;
 
 function conteoGuardarConteo(){
-  var codigo = conteoCodigoClienteConteo();
+  var codigo = conteoCodigoCliente();
   if(!codigo){ conteoAlertaAvisoConteo('⚠️ ECOLOIMP - Seleccione Cliente', 'Selecciona un cliente.'); return; }
   if(!impresoraConteoSel){ conteoAlertaAvisoConteo('⚠️ ECOLOIMP - Seleccione Impresora | ' + codigo, 'Toca una impresora de la lista.'); return; }
   var negro = parseInt(document.getElementById('cNegro')?.value || '0', 10) || 0;
@@ -231,7 +231,7 @@ window.conteoGuardarConteo = conteoGuardarConteo;
 function conteoMostrarConteosGuardadosConteo(){
   var div = document.getElementById('listaConteosGuardados');
   if(!div) return;
-  var codigo = conteoCodigoClienteConteo();
+  var codigo = conteoCodigoCliente();
   if(!codigo){ div.innerHTML = ''; return; }
   var key = 'conteos_' + (typeof getUsuarioActual === 'function' ? getUsuarioActual() : 'tecnico') + '_' + codigo;
   var lista = []; try{ lista = JSON.parse(localStorage.getItem(key) || '[]'); }catch(e){ lista = []; }
@@ -256,4 +256,4 @@ window.conteoAlertaExitoConteo = conteoAlertaExitoConteo;
 window.conteoAlertaAvisoConteo = conteoAlertaAvisoConteo;
 
 // Carga inicial - espera a que DB esté listo
-document.addEventListener('DOMContentLoaded', function(){ conteoCargarClientesConteo(); });
+document.addEventListener('DOMContentLoaded', function(){ conteoCargarClientes(); });
