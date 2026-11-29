@@ -300,7 +300,7 @@ function seleccionarImpresora(serie){
 
     setTimeout(()=>{
       const cont = document.getElementById('datosImpresoraSeleccionada');
-      if(!cont){ alert('No existe el div datosImpresoraSeleccionada'); return; }
+      if(!cont){ alertaAviso('⚠️ ECOLOIMP - No existe Div','No existe el div datosImpresoraSeleccionada'); return; }
 
       const cli = getClienteActual(); // cliente actual C665 etc.
 
@@ -469,7 +469,7 @@ function aplicarFirmaAHistorial(){
   let visitas = [];
   try{ visitas = JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){ visitas=[]; }
 
-  if(visitas.length===0){ alert('No hay visitas para firmar'); return null; }
+  if(visitas.length===0){ alertaAviso('⚠️ ECOLOIMP - Sin Visitas', 'No hay visitas para firmar'); return null; }
 
   // LES PONE LA FIRMA A TODAS
   visitas = visitas.map(v => ({
@@ -494,8 +494,8 @@ function guardarVisita(){
   const usuario = getUsuarioActual();
 
   
-  if(!fecha||!hora||!tecnico||!trabajo||!contador){alert('⚠️ Falta Fecha, Hora, Técnico, Trabajo, Contador'); return;}
-  if(!clienteCodigo || clienteCodigo==='GENERAL'){ alert('⚠️ Seleccione cliente'); return; }
+  if(!fecha||!hora||!tecnico||!trabajo||!contador){alertaAviso('⚠️ ECOLOIMP','Falta Fecha, Hora, Técnico, Trabajo, Contador'); return;}
+  if(!clienteCodigo || clienteCodigo==='GENERAL'){ alertaAviso('⚠️ ECOLOIMP','Seleccione cliente'); return; }
   if(!impresoraSeleccionada?.serie){ alert('⚠️ Seleccione impresora'); return; }
 
   //const cliente=getClienteActual();
@@ -553,9 +553,9 @@ function guardarVisita(){
       const todas2 = JSON.parse(localStorage.getItem(key)||'[]');
       todas2.unshift(visita);
       localStorage.setItem(key, JSON.stringify(todas2));
-      alert('⚠️ Memoria llena, se guardó la visita SIN fotos. Borra visitas viejas.');
+      alertaAviso('⚠️ ECOLOIMP','Memoria llena, se guardó la visita SIN fotos. Borra visitas viejas.');
     }catch(e2){
-      alert('❌ Memoria llena de verdad. Toca GENERAR REPORTE PDF, envíalo, y luego borra el historial para seguir.');
+      alertaError('❌ ECOLOIMP','Memoria llena de verdad. Toca GENERAR REPORTE PDF, envíalo, y luego borra el historial para seguir.');
       return;
     }
   }
@@ -661,7 +661,7 @@ window.mostrarModalEliminar = mostrarModalEliminar;
 function confirmarEliminarVisita(){
   cerrarModalEliminar();
   const serieBuscada = String(_serieAEliminar || '').trim().toUpperCase();
-  if(!serieBuscada){ alert('❌ Sin serie para borrar'); return; }
+  if(!serieBuscada){ alertaError('❌ ECOLOIMP','Sin serie para borrar'); return; }
 
   try{
     const usuario = getUsuarioActual();
@@ -679,7 +679,7 @@ function confirmarEliminarVisita(){
 
     // Seguridad: si no borró ninguna, no toques nada
     if(nuevas.length === todasVisitas.length){
-      alert('❌ No se encontró visita con serie ' + serieBuscada + ' para este cliente');
+      alertError('❌ ECOLOIMP ','No se encontró visita con serie ' + serieBuscada + ' para este cliente');
       return;
     }
 
@@ -691,7 +691,7 @@ function confirmarEliminarVisita(){
 
     _serieAEliminar = null;
   }catch(err){
-    alert('❌ Error: ' + err.message);
+    alertError('❌ ECOLOIMP','Error: ' + err.message);
   }
 }
 window.confirmarEliminarVisita = confirmarEliminarVisita;
@@ -749,7 +749,7 @@ function guardarFirma(){
 }
 
 async function enviarCorreoVisita(){
-  const gcorreo = "dennistigreros@gmail.com";
+  //const gcorreo = "dennistigreros@gmail.com";
   try{
     const elEmail = document.getElementById("vEmail");
     const elFecha = document.getElementById("vFecha");
@@ -769,7 +769,7 @@ async function enviarCorreoVisita(){
     const todas=JSON.parse(localStorage.getItem(key)||'[]');
     const lista=todas.filter(v=>String(v.clienteId||v.cliente||'').trim().toUpperCase()===String(clienteCodigo||'').trim().toUpperCase());
 
-  if(!lista.length){ alert('No hay visitas para '+clienteCodigo); return; }
+  if(!lista.length){ alertaAviso('⚠️ ECOLOIMP','No hay visitas para '+clienteCodigo); return; }
   await cargarLogo();
 
     const docpdf = await generarPDFConVisitas(lista, '');
@@ -848,7 +848,7 @@ async function enviarCorreoVisita(){
     impresoraSeleccionada = null;
 
     // Si tienes una variable global clienteCodigo, límpiala aquí, pero NO la const de arriba
-    if(typeof window.clienteCodigo !== 'undefined') window.clienteCodigo = '';
+    if(typeof window.clienteCodigoOriginal  !== 'undefined') window.clienteCodigo = '';
 
     // 2. Dejar SIN cliente seleccionado
     const selCliente = document.getElementById('vCliente');
@@ -876,11 +876,11 @@ async function enviarCorreoVisita(){
     // 6. Vaciar historial
     if(typeof mostrarListaVisitasSesion === 'function') mostrarListaVisitasSesion();
 
-    alert('✅ Correo enviado. Se limpiaron ' + cantidad + ' visitas de ' + clienteCodigoOriginal + ' de la memoria. Ya puedes seguir con otro cliente.');
+    alertaExito('✅ ECOLOIMP', 'Correo enviado. Se limpiaron ' + cantidad + ' visitas de ' + clienteCodigo  + ' de la memoria. Ya puedes seguir con otro cliente.');
 
   }catch(err){
     console.error(err);
-    alert("Error: " + err.message);
+    alertaError(('❌ ECOLOIMP',"Error: " + err.message);
     const elMsg = document.getElementById("vMessage");
     if(elMsg){ elMsg.style.color = "red"; elMsg.textContent = "Error: " + err.message; }
   }
@@ -892,7 +892,7 @@ function generarVisitaTXT(){
   const key = getKeyVisitas(usuario, clienteCodigo);
   let visitas = [];
   visitas = JSON.parse(localStorage.getItem(key)||'[]');
-  if(visitas.length===0){ alert('No hay visitas'); return; }
+  if(visitas.length===0){ alertaAviso('⚠️ ECOLOIMP','No hay visitas'); return; }
 
   let txt = '';
   // CABECERA
@@ -964,14 +964,14 @@ async function generarPDFTodas(){
   const usuario=getUsuarioActual(); 
   const clienteCodigo = codigoClienteActual();
   const key = getKeyVisitas(usuario, clienteCodigo);
-  if(!clienteCodigo || clienteCodigo==='GENERAL'){ alert('Seleccione cliente'); return; }
+  if(!clienteCodigo || clienteCodigo==='GENERAL'){ alertaAviso('⚠️ ECOLOIMP','Seleccione cliente'); return; }
 
   // DEFINIMOS todas ANTES DE USARLA - ESTE ERA EL ERROR DE LA LÍNEA 671
   const todas=JSON.parse(localStorage.getItem(key)||'[]');
   const lista=todas.filter(v=>String(v.clienteId||v.cliente||'').trim().toUpperCase()===String(clienteCodigo||'').trim().toUpperCase());
 
   console.log('PDF - Buscando en:', key, 'Encontradas:', todas.length, 'Filtradas:', lista.length);
-  if(!lista.length){ alert('No hay visitas para '+clienteCodigo); return; }
+  if(!lista.length){ alertaAviso('⚠️ ECOLOIMP','No hay visitas para '+clienteCodigo); return; }
   await cargarLogo();
   const modo='ver';
   generarPDFConVisitas(lista, modo);
@@ -993,10 +993,10 @@ function generarPDFConVisitas(listaForzada, modo){
   }
   console.log('PDF - Generando con:', visitas.length, 'visitas de', clienteCodigo);
 
-  if(!visitas.length){ alert('No hay visitas para '+cliente.value); return; }
+  if(!visitas.length){ alertaAviso('⚠️ ECOLOIMP','No hay visitas para '+cliente.value); return; }
   cargarLogo();
   
-  const jsPDFLib=window.jspdf?.jsPDF||window.jsPDF; if(!jsPDFLib){alert('jsPDF no cargado'); return;}
+  const jsPDFLib=window.jspdf?.jsPDF||window.jsPDF; if(!jsPDFLib){alertaAviso('⚠️ ECOLOIMP','jsPDF no cargado'); return;}
   const doc=new jsPDFLib('p','mm','a4');
   const nombreU=getNombreUsuario();
   const fechaImpresion=new Date().toLocaleString('es-EC', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true});
