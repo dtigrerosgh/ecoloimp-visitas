@@ -41,7 +41,7 @@ window.conteoCargarClientes = conteoCargarClientes;
 // Esto es lo que falta en celular
 document.addEventListener('DOMContentLoaded', function(){
   // Intento inicial
-  setTimeout(conteoCargarClientesConteo, 500);
+  setTimeout(conteoCargarClientes, 500);
   // Si el usuario navega a Conteo después, también
   var observer = new MutationObserver(function(){
     var pg = document.getElementById('pg-conteo');
@@ -63,7 +63,7 @@ function conteoNombreClienteConteo(){
 }
 
 // --- IMPRESORAS FILTRADAS DESDE DB.impresoras ---
-function conteoCargarImpresorasConteo(){
+function conteoCargarImpresoras(){
   var codigo = conteoCodigoCliente();
   var tbody = document.getElementById('listaImpresorasConteo');
   var info = document.getElementById('cInfoCliente');
