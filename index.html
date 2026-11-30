@@ -183,7 +183,6 @@
 </div>
 
 <!-- 3 CONTEO -->
-<!-- 3 CONTEO -->
 <div id="pg-conteo" class="page">
   <div class="card">
 
@@ -205,28 +204,27 @@
 
     <div style="background:#18A957;color:#fff;padding:14px;border-radius:14px 14px 0 0;font-weight:900;text-align:center;font-size:16px">🖨️ ECOLOIMP - Conteos</div>
 
-    <!-- 1. CLIENTE -->
+<!-- 1. CLIENTE -->
     <div style="background:#fff;border:1px solid #e2e8f0;border-top:0;padding:14px">
-      <label style="font-weight:800;font-size:13px;color:#0f172a">1. Seleccione Cliente</label>
-      <select id="cCliente" onchange="conteoCargarImpresoras()" style="width:100%;margin-top:6px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-        <option value="">-- Cargando clientes... --</option>
+      <label style="font-weight:800;font-size:13px">1. Seleccione Cliente</label>
+      <select id="cCliente" onchange="conteoCargarImpresoras()" oninput="conteoCargarImpresoras()" style="width:100%;margin-top:6px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+        <option value="">-- Seleccione Cliente --</option>
       </select>
       <div id="cInfoCliente" style="margin-top:8px;font-size:13px;color:#64748b"></div>
+      <div id="cInfoImpresoras" style="margin-top:4px;font-size:12px;color:#18A957;font-weight:800"></div>
     </div>
 
-    <!-- 2. SOLO DATOS DE LA IMPRESORA - UNA LÍNEA POR FILA -->
+    <!-- 2. TABLA DE IMPRESORAS FILTRADAS -->
     <div style="background:#fff;border:1px solid #e2e8f0;border-top:0;padding:14px">
-      <div style="font-weight:800;font-size:13px;color:#0f172a">2. Impresoras de este Cliente</div>
+      <div style="font-weight:800;font-size:13px">2. Impresoras de este Cliente - Toca una para ingresar su conteo</div>
       <div style="overflow-x:auto;margin-top:10px">
         <table style="width:100%;border-collapse:collapse;min-width:520px">
-          <thead>
-            <tr style="background:#18A957;color:#fff">
-              <th style="padding:10px 8px;text-align:left;border-radius:8px 0 0 0">🖨️ MODELO</th>
-              <th style="padding:10px 8px;text-align:left">🔢 SERIE</th>
-              <th style="padding:10px 8px;text-align:left">📍 UBICACIÓN</th>
-              <th style="padding:10px 8px;text-align:center;border-radius:0 8px 0 0">➡️</th>
-            </tr>
-          </thead>
+          <thead><tr style="background:#18A957;color:#fff">
+            <th style="padding:10px 8px;text-align:left">🖨️ MODELO</th>
+            <th style="padding:10px 8px;text-align:left">🔢 SERIE</th>
+            <th style="padding:10px 8px;text-align:left">📍 UBICACIÓN</th>
+            <th style="padding:10px 8px;text-align:center">➡️</th>
+          </tr></thead>
           <tbody id="listaImpresorasConteo">
             <tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>
           </tbody>
@@ -234,40 +232,33 @@
       </div>
     </div>
 
-    <!-- 3. FORM - OCULTO HASTA SELECCIONAR IMPRESORA - CONTEOS EN UNA SOLA LÍNEA -->
+    <!-- 3. FORM CONTEO - SOLO APARECE AL TOCAR IMPRESORA -->
     <div id="formConteo" style="display:none;background:#fff;border:1px solid #e2e8f0;border-top:0;padding:14px;border-radius:0 0 14px 14px">
       <div id="cImpresoraSel" style="background:#0f172a;color:#fff;padding:12px;border-radius:10px;font-weight:800;text-align:center"></div>
-
       <div style="overflow-x:auto;margin-top:12px">
         <table style="width:100%;border-collapse:collapse;min-width:620px">
-          <thead>
-            <tr style="background:#0f172a;color:#fff">
-              <th style="padding:8px;text-align:center;font-size:11px;border-radius:8px 0 0 0">⚫ NEGRO</th>
-              <th style="padding:8px;text-align:center;font-size:11px">🎨 COLOR</th>
-              <th style="padding:8px;text-align:center;font-size:11px">📄 ESCANEO</th>
-              <th style="padding:8px;text-align:center;font-size:11px">📐 A3</th>
-              <th style="padding:8px;text-align:center;font-size:11px">📅 FECHA</th>
-              <th style="padding:8px;text-align:center;font-size:11px;border-radius:0 8px 0 0">📝 OBSERVACIÓN</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="padding:6px"><input id="cNegro" type="number" inputmode="numeric" placeholder="0" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-              <td style="padding:6px"><input id="cColor" type="number" inputmode="numeric" placeholder="0" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-              <td style="padding:6px"><input id="cEscaneo" type="number" inputmode="numeric" placeholder="0" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-              <td style="padding:6px"><input id="cA3" type="number" inputmode="numeric" placeholder="0" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-              <td style="padding:6px"><input id="cFecha" type="date" style="width:100%;padding:11px 6px;border:2px solid #e2e8f0;border-radius:8px"></td>
-              <td style="padding:6px"><input id="cObs" placeholder="Opcional" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px"></td>
-            </tr>
-          </tbody>
+          <thead><tr style="background:#0f172a;color:#fff">
+            <th style="padding:8px;text-align:center;font-size:11px">⚫ NEGRO</th>
+            <th style="padding:8px;text-align:center;font-size:11px">🎨 COLOR</th>
+            <th style="padding:8px;text-align:center;font-size:11px">📄 ESCANEO</th>
+            <th style="padding:8px;text-align:center;font-size:11px">📐 A3</th>
+            <th style="padding:8px;text-align:center;font-size:11px">📅 FECHA</th>
+            <th style="padding:8px;text-align:center;font-size:11px">📝 OBSERVACIÓN</th>
+          </tr></thead>
+          <tbody><tr>
+            <td style="padding:6px"><input id="cNegro" type="number" placeholder="0" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
+            <td style="padding:6px"><input id="cColor" type="number" placeholder="0" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
+            <td style="padding:6px"><input id="cEscaneo" type="number" placeholder="0" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
+            <td style="padding:6px"><input id="cA3" type="number" placeholder="0" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
+            <td style="padding:6px"><input id="cFecha" type="date" style="width:100%;padding:11px 6px;border:2px solid #e2e8f0;border-radius:8px"></td>
+            <td style="padding:6px"><input id="cObs" placeholder="Opcional" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px"></td>
+          </tr></tbody>
         </table>
       </div>
-
-      <button onclick="conteoGuardarConteo()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">💾 Guardar Conteo</button>
+      <button onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">💾 Guardar Conteo</button>
     </div>
 
     <div id="listaConteosGuardados" style="margin-top:12px;display:grid;gap:8px"></div>
-
   </div>
 </div>
 
