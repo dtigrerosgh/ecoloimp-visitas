@@ -31,20 +31,23 @@ function conteoCargarClientes() {
 }
 
 // ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras Y PRESENTAR EN TABLA ----------
+// ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras ----------
 function conteoCargarImpresoras() {
+  // CORREGIDO: ancho sí está definido ahora
   const esPorUserAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  const esCelular = esPorUserAgent || ancho <= 768;  
+  const ancho = window.innerWidth || document.documentElement.clientWidth || 9999;
+  const esCelular = esPorUserAgent || ancho <= 768;
+
   const sel = document.getElementById('cCliente');
   const codigo = sel ? sel.value.trim() : '';
-
-  const infoImp = document.getElementById('cInfoImpresoras');
-  // DEBUG para celular - te dice si entró o no
-  if (infoImp) infoImp.textContent = '🔍 Buscando impresoras de ' + codigo + '...';
-
   const tbody = document.getElementById('listaImpresorasConteo');
+  const thead = document.querySelector('#tablaImpresorasConteo thead');
+  const infoImp = document.getElementById('cInfoImpresoras');
   const form = document.getElementById('formConteo');
   if (form) form.style.display = 'none';
   conteoImpresoraSel = null;
+
+  if (infoImp) infoImp.textContent = '🔍 Buscando impresoras de ' + codigo + '...';
 
   if (!codigo) {
     if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>';
@@ -73,21 +76,49 @@ function conteoCargarImpresoras() {
     return;
   }
 
-  // PRESENTAR EN TABLA - solo datos, 1 fila por impresora
-  tbody.innerHTML = '';
+  // --- CABECERA SEGÚN DISPOSITIVO ---
+  if (thead) {
+    if (esCelular) {
+      thead.innerHTML = '<tr style="background:#18A957;color:#fff"><th style="padding:10px 8px;text-align:left">🔢 SERIE</th><th style="padding:10px 8px;text-align:center">➡️</th></tr>';
+    } else {
+      thead.innerHTML = '<tr style="background:#18A957;color:#fff"><th style="padding:10px 8px;text-align:left">🖨️ MODELO</th><th style="padding:10px 8px;text-align:left">🔢 SERIE</th><th style="padding:10px 8px;text-align:left">📍 UBICACIÓN</th><th style="padding:10px 8px;text-align:center">➡️</th></tr>';
+    }
+  }
+
+  // --- FILAS SEGÚN DISPOSITIVO ---
+tbody.innerHTML = '';
   lista.forEach((imp, idx) => {
     const serie = String(imp.serie || imp.serial || imp.numeroSerie || imp.id || '').trim();
     const modelo = imp.modelo || imp.marca || imp.equipo || 'Impresora';
     const ubic = imp.ubicacion || imp.area || imp.sucursal || '-';
+
+    // ¿YA TIENE CONTEO INGRESADO? - revisa memoria
+    const ya = conteoBuscarGuardado(codigo, serie);
+    const badge = ya
+      ? '<div style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:900;margin-top:4px"> ✅ </div>'
+      : '<div style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:900;margin-top:4px"> ⏳ </div>';
+    const btnTexto = ya ? '✏️ MODIFICAR' : '📝 INGRESAR CONTEO';
+    const btnColor = ya ? '#f59e0b' : '#18A957';
+
     const tr = document.createElement('tr');
-    tr.style.cssText = 'border-bottom:1px solid #e2e8f0;cursor:pointer;background:' + (idx % 2 === 0 ? '#fff' : '#f8fafc');
+    // Si ya tiene conteo, fila en verde clarito para que se vea de una
+    tr.style.cssText = 'border-bottom:1px solid #e2e8f0;cursor:pointer;background:' + (ya ? '#f0fdf4' : (idx % 2 === 0 ? '#fff' : '#f8fafc'));
     tr.dataset.serie = serie;
     tr.onclick = () => conteoSeleccionarImpresora(serie);
-    tr.innerHTML =
-      '<td style="padding:10px 8px;font-weight:800;color:#0f172a;white-space:nowrap">' + modelo + '</td>' +
-      '<td style="padding:10px 8px;white-space:nowrap"><b style="color:#18A957">' + serie + '</b></td>' +
-      '<td style="padding:10px 8px;color:#64748b;white-space:nowrap">' + ubic + '</td>' +
-      '<td style="padding:10px 8px;text-align:center"><span style="background:#18A957;color:#fff;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900">›</span></td>';
+
+    if (esCelular) {
+      // CELULAR: SERIE + estado + botón
+      tr.innerHTML =
+        '<td style="padding:14px 8px;white-space:nowrap"><b style="color:#18A957;font-size:17px">' + serie + '</b><br>' + badge + '</td>' +
+        '<td style="padding:10px 8px;text-align:center"><span style="background:' + btnColor + ';color:#fff;padding:10px 16px;border-radius:10px;display:inline-block;font-weight:900;font-size:13px;white-space:nowrap">' + btnTexto + '</span></td>';
+    } else {
+      // PC: tabla completa + estado
+      tr.innerHTML =
+        '<td style="padding:10px 8px;font-weight:800;color:#0f172a;white-space:nowrap">' + modelo + '<br>' + badge + '</td>' +
+        '<td style="padding:10px 8px;white-space:nowrap"><b style="color:#18A957">' + serie + '</b></td>' +
+        '<td style="padding:10px 8px;color:#64748b;white-space:nowrap">' + ubic + '</td>' +
+        '<td style="padding:10px 8px;text-align:center"><span style="background:' + btnColor + ';color:#fff;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900">' + (ya ? '✏️' : '›') + '</span></td>';
+    }
     tbody.appendChild(tr);
   });
 }
@@ -98,7 +129,6 @@ function conteoSeleccionarImpresora(serie) {
   if (!codigo) { alert('Primero selecciona un cliente.'); return; }
   conteoImpresoraSel = String(serie).trim();
 
-  // Marca la fila seleccionada
   document.querySelectorAll('#listaImpresorasConteo tr').forEach((tr, idx) => {
     tr.style.background = idx % 2 === 0 ? '#fff' : '#f8fafc';
     tr.style.outline = 'none';
@@ -114,11 +144,40 @@ function conteoSeleccionarImpresora(serie) {
   const form = document.getElementById('formConteo');
   if (form) form.style.display = 'block';
 
-  ['cNegro', 'cColor', 'cEscaneo', 'cA3', 'cObs'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  // SI YA TIENE CONTEO, LO CARGA PARA MODIFICAR - SI NO, LIMPIO
+  const ya = conteoBuscarGuardado(codigo, conteoImpresoraSel);
+  document.getElementById('cNegro').value = ya ? ya.negro : '';
+  document.getElementById('cColor').value = ya ? ya.color : '';
+  document.getElementById('cEscaneo').value = ya ? ya.escaneo : '';
+  document.getElementById('cA3').value = ya ? ya.a3 : '';
+  document.getElementById('cObs').value = ya ? (ya.obs || '') : '';
   const f = document.getElementById('cFecha');
   if (f && !f.value) f.value = new Date().toISOString().slice(0, 10);
+
+  // Cambia el botón si es modificar
+  const btnGuardar = document.querySelector('#formConteo button');
+  if (btnGuardar) {
+    btnGuardar.textContent = ya ? '✏️ Actualizar Conteo' : '💾 Guardar Conteo';
+    btnGuardar.style.background = ya ? '#f59e0b' : '#18A957';
+  }
+
   document.getElementById('cNegro')?.focus();
   if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Memoria: conteos_USUARIO_CODIGOCLIENTE
+function conteoGetKey(codigo) {
+  const user = (typeof getUsuarioActual === 'function' ? getUsuarioActual() : 'tecnico') || 'tecnico';
+  return 'conteos_' + user + '_' + codigo;
+}
+function conteoGetLista(codigo) {
+  try { return JSON.parse(localStorage.getItem(conteoGetKey(codigo)) || '[]'); } catch (e) { return []; }
+}
+function conteoBuscarGuardado(codigo, serie) {
+  const fecha = document.getElementById('cFecha')?.value || new Date().toISOString().slice(0, 10);
+  const lista = conteoGetLista(codigo);
+  // Busca por serie + fecha de hoy (si cambias la fecha, busca esa fecha)
+  return lista.find(c => String(c.serie) === String(serie) && String(c.fecha) === String(fecha)) || null;
 }
 
 // ---------- 4. GUARDAR CONTEO DE LA IMPRESORA SELECCIONADA ----------
@@ -137,18 +196,34 @@ function conteoGuardar() {
 
   const sel = document.getElementById('cCliente');
   const nombreCliente = sel.selectedIndex >= 0 ? (sel.options[sel.selectedIndex].dataset.nombre || '') : '';
-  const key = 'conteos_' + (typeof getUsuarioActual === 'function' ? getUsuarioActual() : 'tecnico') + '_' + codigo;
-  let lista = [];
-  try { lista = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { lista = []; }
-  lista.push({ cliente: codigo, clienteNombre: nombreCliente, serie: conteoImpresoraSel, negro, color, escaneo, a3, fecha, obs, creado: new Date().toISOString() });
+
+  const key = conteoGetKey(codigo);
+  let lista = conteoGetLista(codigo);
+
+  // ¿YA EXISTE ESTA SERIE + ESTA FECHA? -> ACTUALIZAR, NO DUPLICAR
+  const idxExistente = lista.findIndex(c => String(c.serie) === String(conteoImpresoraSel) && String(c.fecha) === String(fecha));
+  const esActualizacion = idxExistente !== -1;
+
+  const registro = { cliente: codigo, clienteNombre: nombreCliente, serie: conteoImpresoraSel, negro, color, escaneo, a3, fecha, obs, creado: new Date().toISOString() };
+  if (esActualizacion) {
+    lista[idxExistente] = registro;
+  } else {
+    lista.push(registro);
+  }
   localStorage.setItem(key, JSON.stringify(lista));
 
   ['cNegro', 'cColor', 'cEscaneo', 'cA3', 'cObs'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
 
   if (typeof mostrarModalDinamico === 'function') {
-    mostrarModalDinamico('✅ Conteo Guardado | ' + codigo + ' - ' + conteoImpresoraSel, 'Negro: <b>' + negro + '</b> • Color: <b>' + color + '</b> • Escaneo: <b>' + escaneo + '</b> • A3: <b>' + a3 + '</b><br>Fecha: <b>' + fecha + '</b>', '#18A957');
-  } else { alert('Guardado ' + conteoImpresoraSel); }
+    mostrarModalDinamico(
+      (esActualizacion ? '✏️ Conteo Actualizado' : '✅ Conteo Guardado') + ' | ' + codigo + ' - ' + conteoImpresoraSel,
+      'Negro: <b>' + negro + '</b> • Color: <b>' + color + '</b> • Escaneo: <b>' + escaneo + '</b> • A3: <b>' + a3 + '</b><br>Fecha: <b>' + fecha + '</b>',
+      esActualizacion ? '#f59e0b' : '#18A957'
+    );
+  } else { alert(esActualizacion ? 'Actualizado' : 'Guardado ' + conteoImpresoraSel); }
+
   conteoMostrarGuardados();
+  conteoCargarImpresoras(); // Refresca la tabla para que la fila pase a ✅ YA INGRESADO
 }
 
 function conteoMostrarGuardados() {
