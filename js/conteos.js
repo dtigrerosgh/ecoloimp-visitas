@@ -123,6 +123,28 @@ tbody.innerHTML = '';
   });
 }
 
+// BOTÓN FORZADO + DIAGNÓSTICO PARA CELULAR
+function conteoForzarCargar() {
+  const sel = document.getElementById('cCliente');
+  const codigo = sel ? sel.value.trim() : '';
+  const debug = document.getElementById('debugConteo');
+  const info = document.getElementById('cInfoImpresoras');
+
+  let msg = 'Cliente seleccionado: [' + codigo + ']\n';
+  msg += 'DB existe: ' + (typeof DB !== 'undefined') + '\n';
+  msg += 'DB.impresoras: ' + ((typeof DB !== 'undefined' && DB.impresoras) ? DB.impresoras.length : '0 / undefined') + '\n';
+  if (typeof DB !== 'undefined' && DB.impresoras && DB.impresoras.length) {
+    msg += 'Ejemplo 1er imp: ' + JSON.stringify(DB.impresoras[0]).slice(0, 200) + '\n';
+    const codigoU = codigo.toUpperCase();
+    const coinc = DB.impresoras.filter(imp => String(imp.cliente ?? imp.codigoCliente ?? imp.codCliente ?? imp.clienteCodigo ?? imp.clienteId ?? imp.codigo ?? '').trim().toUpperCase() === codigoU);
+    msg += 'Coincidencias para ' + codigoU + ': ' + coinc.length;
+  }
+  if (debug) debug.textContent = msg;
+  if (info) info.textContent = '🔍 Forzando carga de ' + codigo + '...';
+  conteoCargarImpresoras();
+}
+window.conteoForzarCargar = conteoForzarCargar;
+
 // ---------- 3. AL TOCAR UNA IMPRESORA DE LA TABLA -> APARECE FORM PARA INGRESAR SU CONTEO ----------
 function conteoSeleccionarImpresora(serie) {
   const codigo = document.getElementById('cCliente')?.value.trim() || '';
