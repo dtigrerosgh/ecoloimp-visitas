@@ -4,6 +4,19 @@
 let conteoImpresoraSel = null;
 let conteoImpresorasActual = [];
 
+// ---------- INICIO ----------
+document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
+setInterval(() => {
+  const pg = document.getElementById('pg-conteo');
+  const sel = document.getElementById('cCliente');
+  if (!pg || !sel) return;
+  const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
+  if (visible && sel.options.length <= 1) conteoCargarClientes();
+}, 1000);
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   // Intenta cada 500ms hasta que DB.tecnicos tenga datos
   const esperarTecnicos = setInterval(() => {
@@ -45,13 +58,21 @@ function conteoCargarClientes() {
 }
 
 // TÉCNICO SE CARGA DE DB.tecnicos - solo de ahí
+// TÉCNICO DE DB.tecnicos - formato: 014 - Aaron Rugel
 function conteoCargarTecnicos() {
   const sel = document.getElementById('cTecnico');
+  const info = document.getElementById('cInfoTecnicos');
   if (!sel) return;
 
-  // Si DB aún no cargó, espera y reintenta
+  // Si DB aún no llegó, no borres nada, solo avisa y espera
   if (typeof DB === 'undefined' || !DB.tecnicos || !DB.tecnicos.length) {
-    sel.innerHTML = '<option value="">-- Cargando Técnicos... --</option>';
+    if (info) info.textContent = '⏳ Esperando DB.tecnicos... toca ↻ de nuevo';
+    return;
+  }
+
+  // Si ya tiene más de 1 opción, no lo vuelvas a cargar para no duplicar
+  if (sel.options.length > 1) {
+    if (info) info.textContent = '✅ ' + (sel.options.length - 1) + ' técnicos cargados de DB.tecnicos';
     return;
   }
 
@@ -59,34 +80,48 @@ function conteoCargarTecnicos() {
   sel.innerHTML = '<option value="">-- Seleccione Técnico --</option>';
 
   DB.tecnicos.forEach(t => {
-    // Soporta: "Dennis" | {nombre:"Dennis"} | {tecnico:"Dennis"} | {nombre:"Dennis", codigo:"T01"}
-    let nombre = '';
-    let valor = '';
+    let codigo = '', nombre = '';
     if (typeof t === 'string') {
       nombre = t.trim();
-      valor = t.trim();
+      codigo = '';
     } else {
-      nombre = String(t.nombre || t.tecnico || t.name || t.usuario || t.displayName || '').trim();
-      valor = String(t.nombre || t.tecnico || t.name || t.usuario || t.codigo || t.id || nombre).trim();
-      // Si tiene código y nombre, muestra "T01 - Dennis"
-      if (t.codigo && nombre && t.codigo !== nombre) nombre = t.codigo + ' - ' + nombre;
+      // Tu formato es: { codigo:"014", nombre:"Aaron Rugel" } o { codigo:"015", nombre:"Cesar Reyes", ... }
+      codigo = String(t.codigo || t.cod || t.id || '').trim();
+      nombre = String(t.nombre || t.tecnico || t.name || t.usuario || '').trim();
     }
     if (!nombre) return;
     const opt = document.createElement('option');
-    opt.value = valor;
-    opt.textContent = nombre;
+    // Valor = código (014) para que la memoria sea conteos_014_CLIENTE
+    opt.value = codigo || nombre;
+    // Texto = "014 - Aaron Rugel" como en tu PC
+    opt.textContent = codigo ? codigo + ' - ' + nombre : nombre;
     sel.appendChild(opt);
   });
 
-  // Si ya había un técnico seleccionado, lo mantiene
-  if (valorActual && sel.querySelector('option[value="' + CSS.escape(valorActual) + '"]')) {
-    sel.value = valorActual;
-  } else {
-    // Si hay usuario logueado y está en la lista, lo pré-selecciona
-    const actual = (typeof getUsuarioActual === 'function' ? getUsuarioActual() : '') || '';
-    if (actual && sel.querySelector('option[value="' + CSS.escape(actual) + '"]')) sel.value = actual;
-  }
+  if (valorActual && sel.querySelector('option[value="' + CSS.escape(valorActual) + '"]')) sel.value = valorActual;
+  if (info) info.textContent = '✅ ' + (sel.options.length - 1) + ' técnicos cargados de DB.tecnicos';
 }
+window.conteoCargarTecnicos = conteoCargarTecnicos;
+
+// CADA VEZ QUE ENTRAS A LA PÁGINA DE CONTEO, CARGA TÉCNICOS
+document.addEventListener('click', (e) => {
+  // Si tocas el botón de menú Conteo o el select, intenta cargar
+  if (e.target && (e.target.closest && e.target.closest('[data-pg="conteo"]'))) {
+    setTimeout(conteoCargarTecnicos, 300);
+    setTimeout(conteoCargarTecnicos, 1000);
+    setTimeout(conteoCargarTecnicos, 2500);
+  }
+});
+
+// POLLING SIN LÍMITE - hasta que DB.tecnicos llegue, no se detiene a los 10 seg
+setInterval(() => {
+  const sel = document.getElementById('cTecnico');
+  if (!sel) return;
+  const pg = document.getElementById('pg-conteo');
+  if (!pg) return;
+  const visible = getComputedStyle(pg).display !== 'none';
+  if (visible && sel.options.length <= 1) conteoCargarTecnicos();
+}, 1000);
 
 // ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras Y PRESENTAR EN TABLA ----------
 function conteoCargarImpresoras() {
@@ -323,18 +358,7 @@ function conteoMostrarGuardados() {
   });
 }
 
-// ---------- INICIO ----------
-document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
-setInterval(() => {
-  const pg = document.getElementById('pg-conteo');
-  const sel = document.getElementById('cCliente');
-  if (!pg || !sel) return;
-  const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
-  if (visible && sel.options.length <= 1) conteoCargarClientes();
-}, 1000);
-document.addEventListener('change', (e) => {
-  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
-});
+
 
 // ---------- INICIO + SEGUROS PARA CELULAR ----------
 document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
