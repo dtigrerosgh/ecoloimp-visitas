@@ -5,20 +5,52 @@ let conteoImpresoraSel = null;
 let conteoImpresorasActual = [];
 
 // ---------- INICIO ----------
+// FECHA v120 - al entrar a Conteo pone hoy, dentro se puede cambiar
+let conteoEstabaVisible = false;
+
 function conteoPonerFechaHoy() {
   const f = document.getElementById('cFecha');
   if (!f) return;
-  const hoy = new Date(); // hora de Guayaquil, no UTC
-  const aaaa = hoy.getFullYear();
-  const mm = String(hoy.getMonth() + 1).padStart(2, '0');
-  const dd = String(hoy.getDate()).padStart(2, '0');
-  f.value = aaaa + '-' + mm + '-' + dd; // 2026-12-03
+  const hoy = new Date();
+  const fecha = hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0') + '-' + String(hoy.getDate()).padStart(2,'0');
+  f.value = fecha;
+  console.log('FECHA CONTEO:', fecha, 'tag:', f.tagName);
 }
+
+// Al cargar la página, por si ya estás en Conteo
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(conteoPonerFechaHoy, 300);
+});
+
+// Al tocar Conteo en el menú
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.closest && e.target.closest('[data-pg="conteo"]')) {
+    setTimeout(conteoPonerFechaHoy, 200);
+  }
+  // Si tu menú no usa data-pg, esto lo cubre: cualquier click dentro de pg-conteo y fecha vacía -> pone hoy
+  if (e.target && e.target.closest && e.target.closest('#pg-conteo')) {
+    const f = document.getElementById('cFecha');
+    if (f && !f.value) conteoPonerFechaHoy();
+  }
+});
+
+// Detector de entrada + si está vacío pone hoy
+setInterval(() => {
+  const pg = document.getElementById('pg-conteo');
+  if (!pg) return;
+  const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
+  const f = document.getElementById('cFecha');
+  if (visible && !conteoEstabaVisible) conteoPonerFechaHoy(); // acaba de entrar
+  if (visible && f && !f.value) conteoPonerFechaHoy(); // está vacío
+  conteoEstabaVisible = visible;
+}, 500);
+
 document.addEventListener('DOMContentLoaded', () => {
   conteoPonerFechaHoy();
   // Por si DB tarda, intenta de nuevo 1 seg después, pero sin borrar si ya la cambió
   setTimeout(conteoPonerFechaHoy, 1000);
 });
+
 
 document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
 setInterval(() => {
@@ -101,8 +133,8 @@ function conteoCargarTecnicos() {
       codigo = '';
     } else {
       // Tu formato es: { codigo:"014", nombre:"Aaron Rugel" } o { codigo:"015", nombre:"Cesar Reyes", ... }
-      codigo = String(t.codigo || t.cod || t.id || '').trim();
-      nombre = String(t.nombre || t.tecnico || t.name || t.usuario || '').trim();
+      codigo = String(t.codigo || '').trim();
+      nombre = String(t.nombre || '').trim();
     }
     if (!nombre) return;
     const opt = document.createElement('option');
