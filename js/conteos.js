@@ -4,6 +4,20 @@
 let conteoImpresoraSel = null;
 let conteoImpresorasActual = [];
 
+document.addEventListener('DOMContentLoaded', () => {
+  // Intenta cada 500ms hasta que DB.tecnicos tenga datos
+  const esperarTecnicos = setInterval(() => {
+    if (typeof DB !== 'undefined' && DB.tecnicos && DB.tecnicos.length) {
+      conteoCargarTecnicos();
+      clearInterval(esperarTecnicos);
+    }
+  }, 500);
+  // Por si DB nunca llega, deja de intentar a los 10 seg
+  setTimeout(() => clearInterval(esperarTecnicos), 10000);
+
+  setTimeout(conteoCargarClientes, 300);
+});
+
 // ---------- 1. CLIENTES ----------
 function conteoCargarClientes() {
   const sel = document.getElementById('cCliente');
@@ -30,8 +44,51 @@ function conteoCargarClientes() {
   if (f && !f.value) f.value = new Date().toISOString().slice(0, 10);
 }
 
+// TÉCNICO SE CARGA DE DB.tecnicos - solo de ahí
+function conteoCargarTecnicos() {
+  const sel = document.getElementById('cTecnico');
+  if (!sel) return;
+
+  // Si DB aún no cargó, espera y reintenta
+  if (typeof DB === 'undefined' || !DB.tecnicos || !DB.tecnicos.length) {
+    sel.innerHTML = '<option value="">-- Cargando Técnicos... --</option>';
+    return;
+  }
+
+  const valorActual = sel.value;
+  sel.innerHTML = '<option value="">-- Seleccione Técnico --</option>';
+
+  DB.tecnicos.forEach(t => {
+    // Soporta: "Dennis" | {nombre:"Dennis"} | {tecnico:"Dennis"} | {nombre:"Dennis", codigo:"T01"}
+    let nombre = '';
+    let valor = '';
+    if (typeof t === 'string') {
+      nombre = t.trim();
+      valor = t.trim();
+    } else {
+      nombre = String(t.nombre || t.tecnico || t.name || t.usuario || t.displayName || '').trim();
+      valor = String(t.nombre || t.tecnico || t.name || t.usuario || t.codigo || t.id || nombre).trim();
+      // Si tiene código y nombre, muestra "T01 - Dennis"
+      if (t.codigo && nombre && t.codigo !== nombre) nombre = t.codigo + ' - ' + nombre;
+    }
+    if (!nombre) return;
+    const opt = document.createElement('option');
+    opt.value = valor;
+    opt.textContent = nombre;
+    sel.appendChild(opt);
+  });
+
+  // Si ya había un técnico seleccionado, lo mantiene
+  if (valorActual && sel.querySelector('option[value="' + CSS.escape(valorActual) + '"]')) {
+    sel.value = valorActual;
+  } else {
+    // Si hay usuario logueado y está en la lista, lo pré-selecciona
+    const actual = (typeof getUsuarioActual === 'function' ? getUsuarioActual() : '') || '';
+    if (actual && sel.querySelector('option[value="' + CSS.escape(actual) + '"]')) sel.value = actual;
+  }
+}
+
 // ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras Y PRESENTAR EN TABLA ----------
-// ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras ----------
 function conteoCargarImpresoras() {
   // CORREGIDO: ancho sí está definido ahora
   const esPorUserAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
