@@ -125,12 +125,15 @@ async function initApp(){
       seltec.innerHTML = '<option value="">-- Seleccione un tecnico --</option>';
       DB.tecnicos.forEach(t=>{
         const opt = document.createElement('option');
-        opt.value = t.id;
-        opt.textContent = t.id + ' - ' + t.nombre;
+        opt.value = t.codigo;
+        opt.textContent = t.codigo + ' - ' + t.nombre;
         seltec.appendChild(opt);
       });
       console.log('Select cCliente llenado con', DB.tecnicos.length);
     }
+
+      const hoy=new Date().toISOString().split('T')[0]; 
+      const ahora=new Date().toTimeString().slice(0,5); 
 
     // KPIs bienvenida
     document.getElementById('kpiUsuarios').textContent = DB.usuarios.length;
