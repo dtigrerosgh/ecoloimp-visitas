@@ -185,48 +185,33 @@
 <!-- 3 CONTEO -->
 <div id="pg-conteo" class="page">
   <div class="card">
+<div style="background:#18A957;color:#fff;padding:14px;border-radius:14px 14px 0 0;font-weight:900;text-align:center;font-size:16px">🖨️ ECOLOIMP - Conteos</div>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px">
+  <div style="font-weight:900;font-size:14px;margin-bottom:10px">📋 Datos del Conteo</div>
 
-    <div style="background:#0f172a;border-radius:14px;padding:16px;margin-bottom:12px;color:#fff">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div style="background:#18A957;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">🖨️</div>
-        <div>
-          <div style="font-weight:900;font-size:17px;line-height:1.1">ECOLOIMP S.A. - Conteos</div>
-          <div style="font-size:12px;color:#94a3b8;margin-top:2px">Registro de contadores por cliente e impresora</div>
-        </div>
-      </div>
-      <p style="margin:12px 0 0 0;font-size:13.5px;line-height:1.5;color:#e2e8f0">Selecciona el cliente, elige la impresora de la lista y digita sus contadores.</p>
-      <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
-        <span style="background:#18A957;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">1️⃣ ELIGE CLIENTE</span>
-        <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">2️⃣ ELIGE IMPRESORA</span>
-        <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">3️⃣ DIGITA CONTEOS</span>
-      </div>
+  <div class="gridFechaTecnico">
+    <div>
+      <label style="font-weight:800;font-size:12px">📅 FECHA</label>
+      <input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px;background:#fff">
     </div>
+    <div>
+      <label style="font-weight:800;font-size:12px">👨‍🔧 TÉCNICO</label>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <select id="cTecnico" onclick="conteoCargarTecnicos()" onfocus="conteoCargarTecnicos()" style="flex:1;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+          <option value="">-- Seleccione Técnico --</option>
+        </select>
+        <button onclick="conteoCargarTecnicos()" style="background:#0f172a;color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:900;font-size:18px">↻</button>
+      </div>
+      <div id="cInfoTecnicos" style="font-size:11px;color:#64748b;margin-top:4px"></div>
+    </div>
+  </div>
 
-    <div style="background:#18A957;color:#fff;padding:14px;border-radius:14px 14px 0 0;font-weight:900;text-align:center;font-size:16px">🖨️ ECOLOIMP - Conteos</div>
-<!-- 1. DATOS ANTES DE SELECCIONAR CLIENTE: Fecha + Técnico + Obs -->
-  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px">
-    <div style="font-weight:900;font-size:14px;margin-bottom:10px">📋 Datos del Conteo</div>
-    <div class="gridFechaTecnico">
-  <div>
-    <label style="font-weight:800;font-size:12px">📅 FECHA</label>
-    <input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+  <div style="margin-top:10px">
+    <label style="font-weight:800;font-size:12px">📝 OBSERVACIÓN</label>
+    <input id="cObs" placeholder="Opcional - Ej: Toner bajo, Atasco..." style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px">
   </div>
-  <div>
-    <label style="font-weight:800;font-size:12px">👨‍🔧 TÉCNICO</label>
-    <div style="display:flex;gap:6px;margin-top:4px">
-      <select id="cTecnico" onclick="conteoCargarTecnicos()" onfocus="conteoCargarTecnicos()" style="flex:1;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-        <option value="">-- Seleccione Técnico --</option>
-      </select>
-      <button onclick="conteoCargarTecnicos()" style="background:#0f172a;color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:900;font-size:18px">↻</button>
-    </div>
-    <div id="cInfoTecnicos" style="font-size:11px;color:#64748b;margin-top:4px"></div>
-  </div>
+  <!-- ❌ BORRADO el segundo <div id="cInfoTecnicos"> que tenías aquí duplicado -->
 </div>
-    <div style="margin-top:10px">
-      <label style="font-weight:800;font-size:12px">📝 OBSERVACIÓN</label>
-      <input id="cObs" placeholder="Opcional - Ej: Toner bajo, Atasco..." style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px">
-    </div>
-    <div id="cInfoTecnicos" style="font-size:11px;color:#64748b;margin-top:4px"></div>
   </div>
 
   <!-- 2. SELECCIONAR CLIENTE -->
@@ -298,7 +283,7 @@
   <footer class="app-footer">© 2026 DT Soluciones Informáticas - Desarrollado para ECOLOIMP S.A.</footer>
 </div>
 
-<script src="js/app.js?date=20261203"></script>
+<script src="js/app.js?v=141"></script>
 <script src="js/jspdf.min.js"></script>
 <script src="js/visita.js?date=20261126"></script>
 <script src="js/conteo.js?v=118"></script>
