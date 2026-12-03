@@ -206,21 +206,22 @@
 <!-- 1. DATOS ANTES DE SELECCIONAR CLIENTE: Fecha + Técnico + Obs -->
   <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px">
     <div style="font-weight:900;font-size:14px;margin-bottom:10px">📋 Datos del Conteo</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div>
-        <label style="font-weight:800;font-size:12px">📅 FECHA</label>
-        <input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-      </div>
-      <div>
-        <label style="font-weight:800;font-size:12px">👨‍🔧 TÉCNICO</label>
-         <div style="display:flex;gap:6px;margin-top:4px"></div>
-        <select id="cTecnico" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-          <option value="">-- Seleccione Técnico --</option>
-        </select>
-        <button onclick="conteoCargarTecnicos()" style="background:#0f172a;color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:900;font-size:18px">↻</button>      
-      </div>
-      </div>
+    <div class="gridFechaTecnico">
+  <div>
+    <label style="font-weight:800;font-size:12px">📅 FECHA</label>
+    <input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+  </div>
+  <div>
+    <label style="font-weight:800;font-size:12px">👨‍🔧 TÉCNICO</label>
+    <div style="display:flex;gap:6px;margin-top:4px">
+      <select id="cTecnico" onclick="conteoCargarTecnicos()" onfocus="conteoCargarTecnicos()" style="flex:1;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+        <option value="">-- Seleccione Técnico --</option>
+      </select>
+      <button onclick="conteoCargarTecnicos()" style="background:#0f172a;color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:900;font-size:18px">↻</button>
     </div>
+    <div id="cInfoTecnicos" style="font-size:11px;color:#64748b;margin-top:4px"></div>
+  </div>
+</div>
     <div style="margin-top:10px">
       <label style="font-weight:800;font-size:12px">📝 OBSERVACIÓN</label>
       <input id="cObs" placeholder="Opcional - Ej: Toner bajo, Atasco..." style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px">
@@ -303,65 +304,7 @@
 <script src="js/conteo.js?v=114"></script>
 <script src="js/inventario.js"></script>
 
- <!-- DIAGNÓSTICO MÓVIL - va al final de index.html antes de </body> -->
-<div id="diagMovil" style="background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:10px;margin:10px;font-size:12px;white-space:pre-wrap;display:none"></div>
-<script>
-(function(){
-  // 1. Esto te dice si el JS corre o no en celular
-  var diag = document.getElementById('diagMovil');
-  function mostrar(msg){
-    if(!diag) return;
-    diag.style.display = 'block';
-    diag.textContent = msg;
-  }
-  mostrar('✅ JS INLINE SÍ CORRE\nEsperando DB...');
 
-  function intentar(){
-    var pg = document.getElementById('pg-conteo');
-    if(!pg) { mostrar('❌ No existe #pg-conteo en este HTML'); return; }
-    var selC = pg.querySelector('#cCliente');
-    var selT = pg.querySelector('#cTecnico');
-    var inpF = pg.querySelector('#cFecha');
-    var msg = 'JS INLINE OK\n';
-    msg += 'DB = ' + (typeof DB === 'undefined' ? 'UNDEFINED ❌' : 'OK ✅') + '\n';
-    if(typeof DB !== 'undefined'){
-      msg += 'DB keys = ' + Object.keys(DB).join(', ') + '\n';
-      msg += 'DB.clientes = ' + (DB.clientes ? DB.clientes.length : '0 / no existe') + '\n';
-      msg += 'DB.tecnicos = ' + (DB.tecnicos ? DB.tecnicos.length : '0 / no existe') + '\n';
-      if(DB.tecnicos && DB.tecnicos.length) msg += '1er tecnico = ' + JSON.stringify(DB.tecnicos[0]) + '\n';
-      if(DB.clientes && DB.clientes.length) msg += '1er cliente = ' + JSON.stringify(DB.clientes[0]).slice(0,120) + '\n';
-    }
-    msg += 'select Cliente en pg-conteo = ' + (selC ? selC.options.length + ' opciones' : 'NO EXISTE ❌') + '\n';
-    msg += 'select Tecnico en pg-conteo = ' + (selT ? selT.options.length + ' opciones' : 'NO EXISTE ❌') + '\n';
-    msg += 'input Fecha = ' + (inpF ? inpF.tagName + ' type=' + inpF.type : 'NO EXISTE ❌');
-    mostrar(msg);
-
-    // 2. Si DB ya llegó, llena TODO directo aquí, sin conteo.js
-    if(typeof DB !== 'undefined' && DB.tecnicos && DB.tecnicos.length && selT && selT.options.length <= 1){
-      selT.innerHTML = '<option value="">-- Seleccione Técnico --</option>';
-      DB.tecnicos.forEach(function(t){
-        var codigo = '', nombre = '';
-        if(typeof t === 'string'){ nombre = t; } else { codigo = String(t.codigo||t.cod||t.id||''); nombre = String(t.nombre||t.tecnico||t.name||t.usuario||''); }
-        if(!nombre) return;
-        var o = document.createElement('option'); o.value = codigo || nombre; o.textContent = codigo ? codigo + ' - ' + nombre : nombre; selT.appendChild(o);
-      });
-    }
-    if(typeof DB !== 'undefined' && DB.clientes && DB.clientes.length && selC && selC.options.length <= 1){
-      selC.innerHTML = '<option value="">-- Seleccione Cliente --</option>';
-      DB.clientes.forEach(function(c){
-        var codigo = String(c.codigo||c.id||''); var nombre = c.nombre||c.razonSocial||codigo;
-        if(!codigo) return;
-        var o = document.createElement('option'); o.value = codigo; o.textContent = nombre + ' (' + codigo + ')'; selC.appendChild(o);
-      });
-    }
-    if(inpF && !inpF.value && inpF.type === 'date'){ inpF.value = new Date().toISOString().slice(0,10); }
-  }
-
-  setInterval(intentar, 1000);
-  document.addEventListener('click', function(){ setTimeout(intentar, 500); });
-})();
-</script>
- 
 </body>
 
 </html>
