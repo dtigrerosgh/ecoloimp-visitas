@@ -419,7 +419,7 @@ document.addEventListener('change', (e) => {
 });
 
 // 2. En celular el change a veces no dispara, el input sí
-d//ocument.addEventListener('input', (e) => {
+//document.addEventListener('input', (e) => {
 //  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
 //});
 
