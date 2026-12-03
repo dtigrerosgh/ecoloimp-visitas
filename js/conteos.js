@@ -5,6 +5,21 @@ let conteoImpresoraSel = null;
 let conteoImpresorasActual = [];
 
 // ---------- INICIO ----------
+function conteoPonerFechaHoy() {
+  const f = document.getElementById('cFecha');
+  if (!f) return;
+  const hoy = new Date(); // hora de Guayaquil, no UTC
+  const aaaa = hoy.getFullYear();
+  const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+  const dd = String(hoy.getDate()).padStart(2, '0');
+  f.value = aaaa + '-' + mm + '-' + dd; // 2026-12-03
+}
+document.addEventListener('DOMContentLoaded', () => {
+  conteoPonerFechaHoy();
+  // Por si DB tarda, intenta de nuevo 1 seg después, pero sin borrar si ya la cambió
+  setTimeout(conteoPonerFechaHoy, 1000);
+});
+
 document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
 setInterval(() => {
   const pg = document.getElementById('pg-conteo');
