@@ -302,6 +302,66 @@
 <script src="js/visita.js?date=20261126"></script>
 <script src="js/conteo.js?v=114"></script>
 <script src="js/inventario.js"></script>
+
+ <!-- DIAGNÓSTICO MÓVIL - va al final de index.html antes de </body> -->
+<div id="diagMovil" style="background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:10px;margin:10px;font-size:12px;white-space:pre-wrap;display:none"></div>
+<script>
+(function(){
+  // 1. Esto te dice si el JS corre o no en celular
+  var diag = document.getElementById('diagMovil');
+  function mostrar(msg){
+    if(!diag) return;
+    diag.style.display = 'block';
+    diag.textContent = msg;
+  }
+  mostrar('✅ JS INLINE SÍ CORRE\nEsperando DB...');
+
+  function intentar(){
+    var pg = document.getElementById('pg-conteo');
+    if(!pg) { mostrar('❌ No existe #pg-conteo en este HTML'); return; }
+    var selC = pg.querySelector('#cCliente');
+    var selT = pg.querySelector('#cTecnico');
+    var inpF = pg.querySelector('#cFecha');
+    var msg = 'JS INLINE OK\n';
+    msg += 'DB = ' + (typeof DB === 'undefined' ? 'UNDEFINED ❌' : 'OK ✅') + '\n';
+    if(typeof DB !== 'undefined'){
+      msg += 'DB keys = ' + Object.keys(DB).join(', ') + '\n';
+      msg += 'DB.clientes = ' + (DB.clientes ? DB.clientes.length : '0 / no existe') + '\n';
+      msg += 'DB.tecnicos = ' + (DB.tecnicos ? DB.tecnicos.length : '0 / no existe') + '\n';
+      if(DB.tecnicos && DB.tecnicos.length) msg += '1er tecnico = ' + JSON.stringify(DB.tecnicos[0]) + '\n';
+      if(DB.clientes && DB.clientes.length) msg += '1er cliente = ' + JSON.stringify(DB.clientes[0]).slice(0,120) + '\n';
+    }
+    msg += 'select Cliente en pg-conteo = ' + (selC ? selC.options.length + ' opciones' : 'NO EXISTE ❌') + '\n';
+    msg += 'select Tecnico en pg-conteo = ' + (selT ? selT.options.length + ' opciones' : 'NO EXISTE ❌') + '\n';
+    msg += 'input Fecha = ' + (inpF ? inpF.tagName + ' type=' + inpF.type : 'NO EXISTE ❌');
+    mostrar(msg);
+
+    // 2. Si DB ya llegó, llena TODO directo aquí, sin conteo.js
+    if(typeof DB !== 'undefined' && DB.tecnicos && DB.tecnicos.length && selT && selT.options.length <= 1){
+      selT.innerHTML = '<option value="">-- Seleccione Técnico --</option>';
+      DB.tecnicos.forEach(function(t){
+        var codigo = '', nombre = '';
+        if(typeof t === 'string'){ nombre = t; } else { codigo = String(t.codigo||t.cod||t.id||''); nombre = String(t.nombre||t.tecnico||t.name||t.usuario||''); }
+        if(!nombre) return;
+        var o = document.createElement('option'); o.value = codigo || nombre; o.textContent = codigo ? codigo + ' - ' + nombre : nombre; selT.appendChild(o);
+      });
+    }
+    if(typeof DB !== 'undefined' && DB.clientes && DB.clientes.length && selC && selC.options.length <= 1){
+      selC.innerHTML = '<option value="">-- Seleccione Cliente --</option>';
+      DB.clientes.forEach(function(c){
+        var codigo = String(c.codigo||c.id||''); var nombre = c.nombre||c.razonSocial||codigo;
+        if(!codigo) return;
+        var o = document.createElement('option'); o.value = codigo; o.textContent = nombre + ' (' + codigo + ')'; selC.appendChild(o);
+      });
+    }
+    if(inpF && !inpF.value && inpF.type === 'date'){ inpF.value = new Date().toISOString().slice(0,10); }
+  }
+
+  setInterval(intentar, 1000);
+  document.addEventListener('click', function(){ setTimeout(intentar, 500); });
+})();
+</script>
+ 
 </body>
 
 </html>
