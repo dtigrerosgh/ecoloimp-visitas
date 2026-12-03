@@ -203,65 +203,13 @@
     </div>
 
     <div style="background:#18A957;color:#fff;padding:14px;border-radius:14px 14px 0 0;font-weight:900;text-align:center;font-size:16px">🖨️ ECOLOIMP - Conteos</div>
-
-<!-- 1. CLIENTE -->
-    <div style="background:#fff;border:1px solid #e2e8f0;border-top:0;padding:14px">
-      <label style="font-weight:800;font-size:13px">1. Seleccione Cliente</label>
-      <select id="cCliente" onchange="conteoCargarImpresoras()" oninput="conteoCargarImpresoras()" style="width:100%;margin-top:6px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-        <option value="">-- Seleccione Cliente --</option>
-      </select>
-      <button onclick="conteoForzarCargar()" style="width:100%;margin-top:10px;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px">🔍 VER IMPRESORAS DE ESTE CLIENTE</button>
-      <div id="cInfoCliente" style="margin-top:8px;font-size:13px;color:#64748b"></div>
-      <div id="cInfoImpresoras" style="margin-top:4px;font-size:12px;color:#18A957;font-weight:800"></div>
-      <div id="debugConteo" style="margin-top:6px;font-size:11px;color:#ef4444;white-space:pre-wrap"></div>    
-  </div>
-
-    <!-- 2. TABLA DE IMPRESORAS FILTRADAS -->
-    <div style="background:#fff;border:1px solid #e2e8f0;border-top:0;padding:14px">
-      <div style="font-weight:800;font-size:13px">2. Impresoras de este Cliente - Toca una para ingresar su conteo</div>
-      <div style="overflow-x:auto;margin-top:10px">
-        <table style="width:100%;border-collapse:collapse;min-width:520px">
-          <thead><tr style="background:#18A957;color:#fff">
-            <th style="padding:10px 8px;text-align:left">🖨️ MODELO</th>
-            <th style="padding:10px 8px;text-align:left">🔢 SERIE</th>
-            <th style="padding:10px 8px;text-align:left">📍 UBICACIÓN</th>
-            <th style="padding:10px 8px;text-align:center">➡️</th>
-          </tr></thead>
-          <tbody id="listaImpresorasConteo">
-            <tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 3. FORM CONTEO - SOLO APARECE AL TOCAR IMPRESORA -->
-<div id="formConteo" style="display:none;background:#fff;border:1px solid #e2e8f0;border-top:0;padding:14px;border-radius:0 0 14px 14px">
-  <div id="cImpresoraSel" style="background:#0f172a;color:#fff;padding:12px;border-radius:10px;font-weight:800;text-align:center"></div>
-
-  <!-- 1. SOLO LOS 4 CONTEOS -->
-  <div style="overflow-x:auto;margin-top:12px">
-    <table style="width:100%;border-collapse:collapse;min-width:520px">
-      <thead><tr style="background:#0f172a;color:#fff">
-        <th style="padding:8px;text-align:center;font-size:11px">⚫ NEGRO</th>
-        <th style="padding:8px;text-align:center;font-size:11px">🎨 COLOR</th>
-        <th style="padding:8px;text-align:center;font-size:11px">📄 ESCANEO</th>
-        <th style="padding:8px;text-align:center;font-size:11px">📐 A3</th>
-      </tr></thead>
-      <tbody><tr>
-        <td style="padding:6px"><input id="cNegro" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-        <td style="padding:6px"><input id="cColor" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-        <td style="padding:6px"><input id="cEscaneo" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-        <td style="padding:6px"><input id="cA3" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-      </tr></tbody>
-    </table>
-  </div>
-
-  <!-- 2. EN OTRO BLOQUE AL FINAL: Fecha + Obs + Técnico -->
-  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px">
+<!-- 1. DATOS ANTES DE SELECCIONAR CLIENTE: Fecha + Técnico + Obs -->
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px">
+    <div style="font-weight:900;font-size:14px;margin-bottom:10px">📋 Datos del Conteo</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div>
         <label style="font-weight:800;font-size:12px">📅 FECHA</label>
-        <input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:11px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+        <input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
       </div>
       <div>
         <label style="font-weight:800;font-size:12px">👨‍🔧 TÉCNICO</label>
@@ -276,12 +224,55 @@
     </div>
   </div>
 
-  <!-- 3. GUARDAR AL FINAL -->
-  <button id="btnGuardarConteo" onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">💾 Guardar Conteo</button>
-</div>
-
-    <div id="listaConteosGuardados" style="margin-top:12px;display:grid;gap:8px"></div>
+  <!-- 2. SELECCIONAR CLIENTE -->
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
+    <label style="font-weight:800;font-size:12px">👤 CLIENTE</label>
+    <select id="cCliente" onchange="conteoCargarImpresoras()" oninput="conteoCargarImpresoras()" style="width:100%;margin-top:6px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+      <option value="">-- Seleccione Cliente --</option>
+    </select>
+    <button onclick="conteoForzarCargar()" style="width:100%;margin-top:10px;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px">🔍 VER IMPRESORAS DE ESTE CLIENTE</button>
+    <div id="cInfoCliente" style="margin-top:8px;font-size:13px;color:#64748b"></div>
+    <div id="cInfoImpresoras" style="margin-top:4px;font-size:12px;color:#18A957;font-weight:800"></div>
+    <div id="debugConteo" style="margin-top:6px;font-size:11px;color:#ef4444;white-space:pre-wrap"></div>
   </div>
+
+  <!-- 3. LISTA DE IMPRESORAS -->
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-top:12px;overflow:hidden">
+    <table id="tablaImpresorasConteo" style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:#18A957;color:#fff">
+          <th style="padding:10px 8px;text-align:left">🔢 SERIE</th>
+          <th style="padding:10px 8px;text-align:center">➡️</th>
+        </tr>
+      </thead>
+      <tbody id="listaImpresorasConteo">
+        <tr><td colspan="2" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4. FORM - SOLO LOS 4 CONTEOS + GUARDAR -->
+  <div id="formConteo" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
+    <div id="cImpresoraSel" style="background:#0f172a;color:#fff;padding:12px;border-radius:10px;font-weight:800;text-align:center"></div>
+    <div style="overflow-x:auto;margin-top:12px">
+      <table style="width:100%;border-collapse:collapse;min-width:520px">
+        <thead><tr style="background:#0f172a;color:#fff">
+          <th style="padding:8px;text-align:center;font-size:11px">⚫ NEGRO</th>
+          <th style="padding:8px;text-align:center;font-size:11px">🎨 COLOR</th>
+          <th style="padding:8px;text-align:center;font-size:11px">📄 ESCANEO</th>
+          <th style="padding:8px;text-align:center;font-size:11px">📐 A3</th>
+        </tr></thead>
+        <tbody><tr>
+          <td style="padding:6px"><input id="cNegro" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
+          <td style="padding:6px"><input id="cColor" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
+          <td style="padding:6px"><input id="cEscaneo" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
+          <td style="padding:6px"><input id="cA3" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <button id="btnGuardarConteo" onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">💾 Guardar Conteo</button>
+  </div>
+
 </div>
 
     <!-- 4 INVENTARIO -->
