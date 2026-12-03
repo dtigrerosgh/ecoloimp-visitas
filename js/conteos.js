@@ -345,9 +345,9 @@ document.addEventListener('change', (e) => {
 });
 
 // 2. En celular el change a veces no dispara, el input sí
-document.addEventListener('input', (e) => {
-  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
-});
+d//ocument.addEventListener('input', (e) => {
+//  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
+//});
 
 // 3. POLLING - EL QUE ARREGLA CELULAR:
 // Si ya hay cliente seleccionado pero la tabla sigue con el texto inicial, carga solo
