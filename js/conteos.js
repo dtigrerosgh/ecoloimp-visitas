@@ -115,12 +115,15 @@ document.addEventListener('click', (e) => {
 
 // POLLING SIN LÍMITE - hasta que DB.tecnicos llegue, no se detiene a los 10 seg
 setInterval(() => {
-  const sel = document.getElementById('cTecnico');
-  if (!sel) return;
   const pg = document.getElementById('pg-conteo');
   if (!pg) return;
-  const visible = getComputedStyle(pg).display !== 'none';
-  if (visible && sel.options.length <= 1) conteoCargarTecnicos();
+  const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
+  if (!visible) return;
+  // Si el select DENTRO de pg-conteo está vacío, carga
+  const selConteo = pg.querySelector('#cTecnico');
+  if (selConteo && selConteo.options.length <= 1) conteoCargarTecnicos();
+  const selCliente = pg.querySelector('#cCliente');
+  if (selCliente && selCliente.options.length <= 1) conteoCargarClientes();
 }, 1000);
 
 // ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras Y PRESENTAR EN TABLA ----------
