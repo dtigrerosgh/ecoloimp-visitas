@@ -77,7 +77,7 @@
   <div id="menuPrincipal" class="menu">
     <button data-p="bienvenida" class="active" onclick="showPage('bienvenida')">🏠 Bienvenida</button>
     <button data-p="visitas" onclick="showPage('visitas')">🛠️ Visita Técnica</button>
-    <button data-p="conteo" onclick="showPage('conteo'); setTimeout(()=>{ if(window.conteoPonerFechaHoy) window.conteoPonerFechaHoy(); },300); setTimeout(()=>{ if(window.conteoPonerFechaHoy) window.conteoPonerFechaHoy(); },1000);">🖨️ Conteo de Impresiones</button>
+    <button data-p="conteo" onclick="showPage('conteo')">🖨️ Conteo de Impresiones</button>
     <button data-p="inventarios" onclick="showPage('inventarios')">📦 Toma de Inventario</button>
     <button data-p="salir" onclick="logout()">🚪 Salir</button>
   </div>
