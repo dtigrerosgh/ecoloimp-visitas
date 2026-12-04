@@ -8,6 +8,24 @@ let conteoImpresorasActual = [];
 // FECHA v120 - al entrar a Conteo pone hoy, dentro se puede cambiar
 let conteoEstabaVisible = false;
 
+function conteoFechaLocal() {
+  const hoy = new Date();
+  return hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0') + '-' + String(hoy.getDate()).padStart(2,'0');
+}
+function conteoPonerFechaHoy() {
+  const f = document.getElementById('cFecha');
+  if (!f) return;
+  f.value = conteoFechaLocal();
+  console.log('✅ FECHA:', f.value);
+}
+window.conteoPonerFechaHoy = conteoPonerFechaHoy;
+
+// Si está vacío, lo llena solo cada segundo, no importa si detecta la página o no
+setInterval(() => {
+  const f = document.getElementById('cFecha');
+  if (f && !f.value) f.value = conteoFechaLocal();
+}, 1000);
+
 function conteoPonerFechaHoy() {
   const f = document.getElementById('cFecha');
   if (!f) return;
@@ -206,7 +224,7 @@ function conteoCargarImpresoras() {
   // FILTRO - solo las impresoras de ese cliente
   const codigoU = codigo.toUpperCase();
   const lista = DB.impresoras.filter(imp => {
-    const cli = String(imp.cliente ?? imp.codigoCliente ?? imp.codCliente ?? imp.clienteCodigo ?? imp.clienteId ?? imp.codigo ?? '').trim().toUpperCase();
+    const cli = String(imp.cliente || '').trim().toUpperCase();
     return cli === codigoU;
   });
 
