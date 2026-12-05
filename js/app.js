@@ -120,7 +120,7 @@ async function initApp(){
       console.log('Select cCliente llenado con', DB.clientes.length);
     }
 
-        const seltec = document.getElementById('cTecnico');
+    const seltec = document.getElementById('cTecnico');
     if(seltec){
       seltec.innerHTML = '<option value="">-- Seleccione un tecnico --</option>';
       DB.tecnicos.forEach(t=>{
@@ -132,6 +132,9 @@ async function initApp(){
       console.log('Select cCliente llenado con', DB.tecnicos.length);
     }
 
+  const f = document.getElementById('cFecha');
+  if (!f) return;
+  f.value = conteoFechaLocal();
   
     // KPIs bienvenida
     document.getElementById('kpiUsuarios').textContent = DB.usuarios.length;
