@@ -9,9 +9,12 @@ let conteoImpresorasActual = [];
 let conteoEstabaVisible = false;
 
 function conteoFechaLocal() {
-  const hoy = new Date();
-  return hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0') + '-' + String(hoy.getDate()).padStart(2,'0');
+  const hoy=new Date().toISOString().split('T')[0]; 
+  const ahora=new Date().toTimeString().slice(0,5); 
+  return hoy ;
+  //return hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0') + '-' + String(hoy.getDate()).padStart(2,'0');
 }
+
 function conteoPonerFechaHoy() {
   const f = document.getElementById('cFecha');
   if (!f) return;
@@ -25,49 +28,6 @@ setInterval(() => {
   const f = document.getElementById('cFecha');
   if (f && !f.value) f.value = conteoFechaLocal();
 }, 1000);
-
-function conteoPonerFechaHoy() {
-  const f = document.getElementById('cFecha');
-  if (!f) return;
-  const hoy = new Date();
-  const fecha = hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0') + '-' + String(hoy.getDate()).padStart(2,'0');
-  f.value = fecha;
-  console.log('FECHA CONTEO:', fecha, 'tag:', f.tagName);
-}
-
-// Al cargar la página, por si ya estás en Conteo
-document.addEventListener('DOMContentLoaded', () => {
-  setTimeout(conteoPonerFechaHoy, 300);
-});
-
-// Al tocar Conteo en el menú
-document.addEventListener('click', (e) => {
-  if (e.target && e.target.closest && e.target.closest('[data-pg="conteo"]')) {
-    setTimeout(conteoPonerFechaHoy, 200);
-  }
-  // Si tu menú no usa data-pg, esto lo cubre: cualquier click dentro de pg-conteo y fecha vacía -> pone hoy
-  if (e.target && e.target.closest && e.target.closest('#pg-conteo')) {
-    const f = document.getElementById('cFecha');
-    if (f && !f.value) conteoPonerFechaHoy();
-  }
-});
-
-// Detector de entrada + si está vacío pone hoy
-setInterval(() => {
-  const pg = document.getElementById('pg-conteo');
-  if (!pg) return;
-  const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
-  const f = document.getElementById('cFecha');
-  if (visible && !conteoEstabaVisible) conteoPonerFechaHoy(); // acaba de entrar
-  if (visible && f && !f.value) conteoPonerFechaHoy(); // está vacío
-  conteoEstabaVisible = visible;
-}, 500);
-
-document.addEventListener('DOMContentLoaded', () => {
-  conteoPonerFechaHoy();
-  // Por si DB tarda, intenta de nuevo 1 seg después, pero sin borrar si ya la cambió
-  setTimeout(conteoPonerFechaHoy, 1000);
-});
 
 
 document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
