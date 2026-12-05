@@ -132,9 +132,10 @@ async function initApp(){
       console.log('Select cCliente llenado con', DB.tecnicos.length);
     }
 
+  const hoy=new Date().toISOString().split('T')[0]; 
   const f = document.getElementById('cFecha');
   if (!f) return;
-  f.value = conteoFechaLocal();
+  f.value = hoy;
   
     // KPIs bienvenida
     document.getElementById('kpiUsuarios').textContent = DB.usuarios.length;
