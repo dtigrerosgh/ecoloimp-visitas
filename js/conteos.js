@@ -8,28 +8,6 @@ let conteoImpresorasActual = [];
 // FECHA v120 - al entrar a Conteo pone hoy, dentro se puede cambiar
 let conteoEstabaVisible = false;
 
-function conteoFechaLocal() {
-  const hoy=new Date().toISOString().split('T')[0]; 
-  const ahora=new Date().toTimeString().slice(0,5); 
-  return hoy ;
-  //return hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0') + '-' + String(hoy.getDate()).padStart(2,'0');
-}
-
-function conteoPonerFechaHoy() {
-  const f = document.getElementById('cFecha');
-  if (!f) return;
-  f.value = conteoFechaLocal();
-  console.log('✅ FECHA:', f.value);
-}
-window.conteoPonerFechaHoy = conteoPonerFechaHoy;
-
-// Si está vacío, lo llena solo cada segundo, no importa si detecta la página o no
-setInterval(() => {
-  const f = document.getElementById('cFecha');
-  if (f && !f.value) f.value = conteoFechaLocal();
-}, 1000);
-
-
 document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
 setInterval(() => {
   const pg = document.getElementById('pg-conteo');
