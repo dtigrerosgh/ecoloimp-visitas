@@ -187,9 +187,9 @@ function conteoCargarImpresoras() {
   // --- FILAS SEGÚN DISPOSITIVO ---
 tbody.innerHTML = '';
   lista.forEach((imp, idx) => {
-    const serie = String(imp.serie || '').trim();
-    const modelo = imp.modelo  || 'Impresora';
-    const ubic = imp.ubicacion || '-';
+    const serie = String(imp.serie || imp.serial || imp.numeroSerie || imp.id || '').trim();
+    const modelo = imp.modelo || imp.marca || imp.equipo || 'Impresora';
+    const ubic = imp.ubicacion || imp.area || imp.sucursal || '-';
 
     // ¿YA TIENE CONTEO INGRESADO? - revisa memoria
     const ya = conteoBuscarGuardado(codigo, serie);
@@ -374,6 +374,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClien
 
 // 1. Cuando cambia el cliente, carga impresoras
 document.addEventListener('change', (e) => {
+  alert("6");
   if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
 });
 
