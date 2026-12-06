@@ -17,6 +17,7 @@ setInterval(() => {
   if (visible && sel.options.length <= 1) conteoCargarClientes();
 }, 1000);
 document.addEventListener('change', (e) => {
+  alertaAviso("conteoCargarImpresoras", "1");
   if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
 });
 
@@ -155,7 +156,7 @@ function conteoCargarImpresoras() {
 
   if (typeof DB === 'undefined' || !DB.impresoras || !DB.impresoras.length) {
     if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px">⏳ Cargando impresoras...</td></tr>';
-    alert("3");
+    alertaAviso("conteoCargarImpresoras", "3");
     setTimeout(conteoCargarImpresoras, 800);
     return;
   }
@@ -240,7 +241,7 @@ function conteoForzarCargar() {
   }
   if (debug) debug.textContent = msg;
   if (info) info.textContent = '🔍 Forzando carga de ' + codigo + '...';
-      alert("4");
+    alertaAviso("conteoCargarImpresoras", "4");
   conteoCargarImpresoras();
 }
 window.conteoForzarCargar = conteoForzarCargar;
@@ -345,7 +346,7 @@ function conteoGuardar() {
   } else { alert(esActualizacion ? 'Actualizado' : 'Guardado ' + conteoImpresoraSel); }
 
   conteoMostrarGuardados();
-      alert("5");
+      alertaAviso("conteoCargarImpresoras", "5");
   conteoCargarImpresoras(); // Refresca la tabla para que la fila pase a ✅ YA INGRESADO
 }
 
@@ -374,7 +375,7 @@ document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClien
 
 // 1. Cuando cambia el cliente, carga impresoras
 document.addEventListener('change', (e) => {
-  alert("6");
+  alertaAviso("conteoCargarImpresoras", "6");
   if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
 });
 
@@ -395,7 +396,7 @@ setInterval(() => {
   const textoTabla = tbody.innerText || '';
   const tablaVacia = textoTabla.includes('Selecciona un cliente') || textoTabla.includes('Cargando impresoras') || tbody.children.length === 0;
   if (sel.value && tablaVacia) {
-        alert("7");
+        alertaAviso("conteoCargarImpresoras", "7");
     conteoCargarImpresoras();
   }
 }, 1000);
