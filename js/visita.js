@@ -130,10 +130,7 @@ console.log('CODIGO ACTUAL:', codigoClienteActual());
 console.log('PRIMEROS 5:', todas1.slice(0,5));
 console.log('CLIENTES ÚNICOS:', [...new Set(todas1.map(i=>i.cliente))].slice(0,20));
 console.log('CÓDIGOS ÚNICOS:', [...new Set(todas1.map(i=>i.codigo))].slice(0,20));
-
-
-
-
+  
   if(typeof mostrarListaVisitasSesion === 'function') mostrarListaVisitasSesion();
   const cont = document.getElementById('listaImpresoras');
 
