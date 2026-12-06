@@ -19,6 +19,35 @@
       #bloqueAutoriza{grid-template-columns:1fr !important}
    #bloqueAutoriza input{width:100% !important}
   }
+  /* ✅ GRID IMPRESORAS - PC Y CELULAR */
+.grid-impresoras{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:12px;
+}
+.card-impresora{
+  background:#fff;
+  border:2px solid #e2e8f0;
+  border-radius:14px;
+  padding:14px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.card-impresora:active{ transform:scale(.98); border-color:#18A957; }
+.card-impresora.tiene-conteo{ background:#f0fdf4; border-color:#86efac; }
+.card-impresora .serie{ font-size:19px; font-weight:900; color:#18A957; word-break:break-all; }
+.card-impresora .modelo{ font-size:13px; font-weight:800; color:#0f172a; margin-top:4px; }
+.card-impresora .ubic{ font-size:12px; color:#64748b; margin-top:2px; }
+.card-impresora .btn{ margin-top:12px; background:#18A957; color:#fff; border:0; border-radius:10px; padding:12px; width:100%; font-weight:900; font-size:14px; }
+.card-impresora .btn.modificar{ background:#f59e0b; }
+
+@media (max-width:768px){
+  .grid-impresoras{ grid-template-columns:1fr; }
+  .card-impresora{ padding:16px; }
+  .card-impresora .serie{ font-size:22px; }
+  .card-impresora .btn{ padding:14px; font-size:15px; }
+}
 </style>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -225,24 +254,16 @@
     </select>
     <button onclick="conteoForzarCargar()" style="width:100%;margin-top:10px;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px">🔍 VER IMPRESORAS DE ESTE CLIENTE</button>
     <div id="cInfoCliente" style="margin-top:8px;font-size:13px;color:#64748b"></div>
-    <div id="cInfoImpresoras" style="margin-top:4px;font-size:12px;color:#18A957;font-weight:800"></div>
     <div id="debugConteo" style="margin-top:6px;font-size:11px;color:#ef4444;white-space:pre-wrap"></div>
   </div>
 
   <!-- 3. LISTA DE IMPRESORAS -->
-  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-top:12px;overflow:hidden">
-    <table id="tablaImpresorasConteo" style="width:100%;border-collapse:collapse">
-      <thead>
-        <tr style="background:#18A957;color:#fff">
-          <th style="padding:10px 8px;text-align:left">🔢 SERIE</th>
-          <th style="padding:10px 8px;text-align:center">➡️</th>
-        </tr>
-      </thead>
-      <tbody id="listaImpresorasConteo">
-        <tr><td colspan="2" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>
-      </tbody>
-    </table>
-  </div>
+<!-- ✅ DIV DE IMPRESORAS - PC Y CELULAR -->
+<div id="cInfoImpresoras" style="margin-top:12px;font-size:13px;color:#18A957;font-weight:800"></div>
+
+<div id="listaImpresorasConteo" class="grid-impresoras">
+  <div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:20px">Selecciona un cliente para ver sus impresoras</div>
+</div>
 
   <!-- 4. FORM - SOLO LOS 4 CONTEOS + GUARDAR -->
   <div id="formConteo" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
