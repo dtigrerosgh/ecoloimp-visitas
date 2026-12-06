@@ -162,7 +162,8 @@ function conteoCargarImpresoras() {
   }
 
   // FILTRO - solo las impresoras de ese cliente
-  const codigoU = codigo.toUpperCase();
+  function norm(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(/-/g,''); }
+  const codigoU = norm(codigo);
   const lista = DB.impresoras.filter(imp => {
     const cli = String(imp.cliente || '').trim().toUpperCase();
     return cli === codigoU;
