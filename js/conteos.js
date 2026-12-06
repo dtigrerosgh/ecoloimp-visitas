@@ -132,21 +132,27 @@ setInterval(() => {
 
 // ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras Y PRESENTAR EN TABLA ----------
 function conteoCargarImpresoras() {
+  const esPorUserAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const ancho = window.innerWidth || document.documentElement.clientWidth || 9999;
+  const esCelular = esPorUserAgent || ancho <= 768;
+
   const sel = document.getElementById('cCliente');
   const codigo = sel ? sel.value.trim() : '';
-  const cont = document.getElementById('listaImpresorasConteo');
+  const tbody = document.getElementById('listaImpresorasConteo');
+  const thead = document.getElementById('theadImpresorasConteo');
   const infoImp = document.getElementById('cInfoImpresoras');
   const form = document.getElementById('formConteo');
   if (form) form.style.display = 'none';
   conteoImpresoraSel = null;
 
   if (!codigo) {
-    if (cont) cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:20px">Selecciona un cliente para ver sus impresoras</div>';
+    if (thead) thead.innerHTML = '';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>';
     if (infoImp) infoImp.textContent = '';
     return;
   }
   if (typeof DB === 'undefined' || !DB.impresoras || !DB.impresoras.length) {
-    if (cont) cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px">⏳ Cargando impresoras...</div>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px">⏳ Cargando impresoras...</td></tr>';
     setTimeout(conteoCargarImpresoras, 800);
     return;
   }
@@ -155,37 +161,66 @@ function conteoCargarImpresoras() {
   function norm(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(/-/g,''); }
   const codigoU = norm(codigo);
   let lista = DB.impresoras.filter(imp => norm(imp.cliente) === codigoU || norm(imp.codigoCliente) === codigoU || norm(imp.codCliente) === codigoU);
-  if (!lista.length) {
-    lista = DB.impresoras.filter(imp => norm(imp.cliente).includes(codigoU) || codigoU.includes(norm(imp.cliente)));
-  }
+  if (!lista.length) lista = DB.impresoras.filter(imp => norm(imp.cliente).includes(codigoU) || codigoU.includes(norm(imp.cliente)));
 
   conteoImpresorasActual = lista;
   if (infoImp) infoImp.textContent = lista.length ? '✅ ' + lista.length + ' impresoras encontradas' : '⚠️ Sin impresoras';
   if (!lista.length) {
-    if (cont) cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#ef4444;padding:20px;font-weight:700">⚠️ Este cliente no tiene impresoras</div>';
+    if (thead) thead.innerHTML = '';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#ef4444;padding:16px;font-weight:700">⚠️ Este cliente no tiene impresoras</td></tr>';
     return;
   }
 
-  // ✅ CREA LOS DIV - UNO POR IMPRESORA
-  cont.innerHTML = '';
-  lista.forEach((imp) => {
+  // ===== CABECERA SEGÚN DISPOSITIVO =====
+  if (thead) {
+    if (esCelular) {
+      // CELULAR: Botón | Serie | Modelo | Hecha
+      thead.innerHTML = '<tr><th style="text-align:center">👆</th><th>🔢 SERIE</th><th>🖨️ MODELO</th><th style="text-align:center">✅</th></tr>';
+    } else {
+      // PC: Hecha | Modelo | Serie | Sucursal | Área | Ubicación | Botón
+      thead.innerHTML = '<tr><th style="text-align:center">✅ HECHA</th><th>🖨️ MODELO</th><th>🔢 SERIE</th><th>🏢 SUCURSAL</th><th>📂 ÁREA</th><th>📍 UBICACIÓN</th><th style="text-align:center">👆 SELECCIONAR</th></tr>';
+    }
+  }
+
+  // ===== FILAS SEGÚN DISPOSITIVO =====
+  tbody.innerHTML = '';
+  lista.forEach((imp, idx) => {
     const serie = String(imp.serie || imp.serial || imp.numeroSerie || imp.id || '').trim();
     const modelo = imp.modelo || imp.marca || imp.equipo || 'Impresora';
-    const ubic = imp.ubicacion || imp.area || imp.sucursal || '-';
-    const ya = conteoBuscarGuardado(codigo, serie);
+    const sucursal = imp.sucursal || imp.suc || '-';
+    const area = imp.area || imp.departamento || imp.depto || '-';
+    const ubic = imp.ubicacion || imp.ubic || '-';
 
-    const div = document.createElement('div');
-    div.className = 'card-impresora' + (ya ? ' tiene-conteo' : '');
-    div.onclick = () => conteoSeleccionarImpresora(serie);
-    div.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:start">' +
-        '<div class="serie">🔢 ' + serie + '</div>' +
-        (ya ? '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900">✅ LISTO</span>' : '<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900">⏳ PENDIENTE</span>') +
-      '</div>' +
-      '<div class="modelo">🖨️ ' + modelo + '</div>' +
-      '<div class="ubic">📍 ' + ubic + '</div>' +
-      '<button class="btn ' + (ya ? 'modificar' : '') + '" type="button">' + (ya ? '✏️ MODIFICAR CONTEO' : '📝 INGRESAR CONTEO') + '</button>';
-    cont.appendChild(div);
+    const ya = conteoBuscarGuardado(codigo, serie);
+    const badgeHecha = ya
+      ? '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;white-space:nowrap">✅ HECHA</span>'
+      : '<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;white-space:nowrap">⏳ PENDIENTE</span>';
+    const iconoHecha = ya ? '✅' : '⏳';
+
+    const tr = document.createElement('tr');
+    tr.className = ya ? 'tiene-conteo' : '';
+    tr.style.cssText = 'cursor:pointer;background:' + (ya ? '#f0fdf4' : (idx % 2 === 0 ? '#fff' : '#f8fafc'));
+    tr.onclick = () => conteoSeleccionarImpresora(serie);
+
+    if (esCelular) {
+      // CELULAR: Botón | Serie | Modelo | Hecha
+      tr.innerHTML =
+        '<td style="text-align:center"><button type="button" class="btn-sel-impresora ' + (ya ? 'modificar' : '') + '" onclick="event.stopPropagation();conteoSeleccionarImpresora(\'' + serie.replace(/'/g, "\\'") + '\')">' + (ya ? '✏️ MODIFICAR' : '📝 SELECCIONAR') + '</button></td>' +
+        '<td><b style="color:#18A957;font-size:16px;white-space:nowrap">' + serie + '</b></td>' +
+        '<td style="font-weight:700;font-size:13px">' + modelo + '</td>' +
+        '<td style="text-align:center;font-size:18px">' + iconoHecha + '</td>';
+    } else {
+      // PC: Hecha | Modelo | Serie | Sucursal | Área | Ubicación | Botón
+      tr.innerHTML =
+        '<td style="text-align:center">' + badgeHecha + '</td>' +
+        '<td style="font-weight:800;color:#0f172a;white-space:nowrap">' + modelo + '</td>' +
+        '<td><b style="color:#18A957;white-space:nowrap">' + serie + '</b></td>' +
+        '<td style="color:#334155;white-space:nowrap">' + sucursal + '</td>' +
+        '<td style="color:#334155;white-space:nowrap">' + area + '</td>' +
+        '<td style="color:#64748b;white-space:nowrap">' + ubic + '</td>' +
+        '<td style="text-align:center"><button type="button" class="btn-sel-impresora ' + (ya ? 'modificar' : '') + '" onclick="event.stopPropagation();conteoSeleccionarImpresora(\'' + serie.replace(/'/g, "\\'") + '\')">' + (ya ? '✏️ MODIFICAR' : '📝 INGRESAR CONTEO') + '</button></td>';
+    }
+    tbody.appendChild(tr);
   });
 }
 window.conteoCargarImpresoras = conteoCargarImpresoras;
@@ -377,4 +412,3 @@ window.conteoSeleccionarImpresora = conteoSeleccionarImpresora;
 window.conteoGuardarConteo = conteoGuardar;
 
 document.addEventListener('change', (e) => { if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras(); }, true);
-document.addEventListener('blur', (e) => { if (e.target && e.target.id === 'cCliente') setTimeout(conteoCargarImpresoras, 200); }, true);
