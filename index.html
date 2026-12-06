@@ -258,11 +258,16 @@
   </div>
 
   <!-- 3. LISTA DE IMPRESORAS -->
-<!-- ✅ DIV DE IMPRESORAS - PC Y CELULAR -->
+<!-- ✅ TABLA IMPRESORAS - PC Y CELULAR -->
 <div id="cInfoImpresoras" style="margin-top:12px;font-size:13px;color:#18A957;font-weight:800"></div>
 
-<div id="listaImpresorasConteo" class="grid-impresoras">
-  <div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:20px">Selecciona un cliente para ver sus impresoras</div>
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-top:8px;overflow:hidden;overflow-x:auto">
+  <table id="tablaImpresorasConteo" style="width:100%;border-collapse:collapse;min-width:520px">
+    <thead id="theadImpresorasConteo"></thead>
+    <tbody id="listaImpresorasConteo">
+      <tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>
+    </tbody>
+  </table>
 </div>
 
   <!-- 4. FORM - SOLO LOS 4 CONTEOS + GUARDAR -->
