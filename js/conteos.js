@@ -155,6 +155,7 @@ function conteoCargarImpresoras() {
 
   if (typeof DB === 'undefined' || !DB.impresoras || !DB.impresoras.length) {
     if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px">⏳ Cargando impresoras...</td></tr>';
+    alert("3");
     setTimeout(conteoCargarImpresoras, 800);
     return;
   }
@@ -239,6 +240,7 @@ function conteoForzarCargar() {
   }
   if (debug) debug.textContent = msg;
   if (info) info.textContent = '🔍 Forzando carga de ' + codigo + '...';
+      alert("4");
   conteoCargarImpresoras();
 }
 window.conteoForzarCargar = conteoForzarCargar;
@@ -343,6 +345,7 @@ function conteoGuardar() {
   } else { alert(esActualizacion ? 'Actualizado' : 'Guardado ' + conteoImpresoraSel); }
 
   conteoMostrarGuardados();
+      alert("5");
   conteoCargarImpresoras(); // Refresca la tabla para que la fila pase a ✅ YA INGRESADO
 }
 
@@ -374,11 +377,6 @@ document.addEventListener('change', (e) => {
   if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
 });
 
-// 2. En celular el change a veces no dispara, el input sí
-//document.addEventListener('input', (e) => {
-//  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
-//});
-
 // 3. POLLING - EL QUE ARREGLA CELULAR:
 // Si ya hay cliente seleccionado pero la tabla sigue con el texto inicial, carga solo
 setInterval(() => {
@@ -396,6 +394,7 @@ setInterval(() => {
   const textoTabla = tbody.innerText || '';
   const tablaVacia = textoTabla.includes('Selecciona un cliente') || textoTabla.includes('Cargando impresoras') || tbody.children.length === 0;
   if (sel.value && tablaVacia) {
+        alert("7");
     conteoCargarImpresoras();
   }
 }, 1000);
