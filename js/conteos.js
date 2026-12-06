@@ -187,9 +187,9 @@ function conteoCargarImpresoras() {
   // --- FILAS SEGÚN DISPOSITIVO ---
 tbody.innerHTML = '';
   lista.forEach((imp, idx) => {
-    const serie = String(imp.serie || imp.serial || imp.numeroSerie || imp.id || '').trim();
-    const modelo = imp.modelo || imp.marca || imp.equipo || 'Impresora';
-    const ubic = imp.ubicacion || imp.area || imp.sucursal || '-';
+    const serie = String(imp.serie || '').trim();
+    const modelo = imp.modelo  || 'Impresora';
+    const ubic = imp.ubicacion || '-';
 
     // ¿YA TIENE CONTEO INGRESADO? - revisa memoria
     const ya = conteoBuscarGuardado(codigo, serie);
