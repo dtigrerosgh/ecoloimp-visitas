@@ -217,6 +217,19 @@ tr:hover{background:#f8fafc}
 .search-box input{padding-left:36px}
 .search-box::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px}
 
+
+/* ✅ TABLA CONTEO */
+#tablaImpresorasConteo th{ background:#18A957; color:#fff; padding:10px 8px; font-size:11px; text-align:left; white-space:nowrap; }
+#tablaImpresorasConteo td{ padding:10px 8px; border-bottom:1px solid #e2e8f0; vertical-align:middle; }
+#tablaImpresorasConteo tr.tiene-conteo{ background:#f0fdf4; }
+#tablaImpresorasConteo tr:active{ background:#dcfce7; }
+.btn-sel-impresora{ background:#18A957; color:#fff; border:0; border-radius:10px; padding:10px 14px; font-weight:900; font-size:13px; cursor:pointer; white-space:nowrap; width:100%; }
+.btn-sel-impresora.modificar{ background:#f59e0b; }
+@media (max-width:768px){
+  #tablaImpresorasConteo{ min-width:0 !important; }
+  #tablaImpresorasConteo th, #tablaImpresorasConteo td{ padding:12px 6px; }
+}
+
 /* RESPONSIVE BREAKPOINTS */
 @media(min-width:640px){
   main{padding:18px}
