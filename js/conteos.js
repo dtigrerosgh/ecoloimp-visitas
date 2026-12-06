@@ -165,8 +165,7 @@ function conteoCargarImpresoras() {
   function norm(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(/-/g,''); }
   const codigoU = norm(codigo);
   const lista = DB.impresoras.filter(imp => {
-    const cli = String(imp.cliente || '').trim().toUpperCase();
-    return cli === codigoU;
+    return norm(imp.cliente) === codigoU ;
   });
 
   conteoImpresorasActual = lista;
