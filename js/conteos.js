@@ -1,46 +1,22 @@
-// ===== CONTEO ECOLOIMP - v102 =====
-// 1. Cliente -> 2. Filtra DB.impresoras -> 3. Tabla -> 4. Tocas fila -> 5. Form conteo -> 6. Guardar
+// ===== CONTEO ECOLOIMP - v149 LIMPIO =====
+// 1. Cliente -> 2. Filtra DB.impresoras -> 3. Tabla -> 4. Tocas fila -> 5. Form -> 6. Guardar
 
 let conteoImpresoraSel = null;
 let conteoImpresorasActual = [];
 
-// ---------- INICIO ----------
-// FECHA v120 - al entrar a Conteo pone hoy, dentro se puede cambiar
-let conteoEstabaVisible = false;
-
-document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
-setInterval(() => {
-  const pg = document.getElementById('pg-conteo');
-  const sel = document.getElementById('cCliente');
-  if (!pg || !sel) return;
-  const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
-  if (visible && sel.options.length <= 1) conteoCargarClientes();
-}, 1000);
-document.addEventListener('change', (e) => {
-  alertaAviso("conteoCargarImpresoras", "1");
-  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-  // Intenta cada 500ms hasta que DB.tecnicos tenga datos
-  const esperarTecnicos = setInterval(() => {
-    if (typeof DB !== 'undefined' && DB.tecnicos && DB.tecnicos.length) {
-      conteoCargarTecnicos();
-      clearInterval(esperarTecnicos);
-    }
-  }, 500);
-  // Por si DB nunca llega, deja de intentar a los 10 seg
-  setTimeout(() => clearInterval(esperarTecnicos), 10000);
-
-  setTimeout(conteoCargarClientes, 300);
-});
+function conteoFechaLocal() {
+  const h = new Date();
+  return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
+}
+function norm(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, '').replace(/-/g, ''); }
 
 // ---------- 1. CLIENTES ----------
 function conteoCargarClientes() {
   const sel = document.getElementById('cCliente');
   if (!sel) return;
   if (typeof DB === 'undefined' || !DB.clientes || !DB.clientes.length) {
-    document.getElementById('cInfoCliente').textContent = '⏳ Cargando clientes...';
+    const i = document.getElementById('cInfoCliente');
+    if (i) i.textContent = '⏳ Cargando clientes...';
     setTimeout(conteoCargarClientes, 800);
     return;
   }
@@ -56,81 +32,37 @@ function conteoCargarClientes() {
     opt.dataset.nombre = nombre;
     sel.appendChild(opt);
   });
-  document.getElementById('cInfoCliente').textContent = '✅ ' + DB.clientes.length + ' clientes cargados';
+  const info = document.getElementById('cInfoCliente');
+  if (info) info.textContent = '✅ ' + DB.clientes.length + ' clientes cargados';
   const f = document.getElementById('cFecha');
-  if (f && !f.value) f.value = new Date().toISOString().slice(0, 10);
+  if (f && !f.value) f.value = conteoFechaLocal();
 }
 
-// TÉCNICO SE CARGA DE DB.tecnicos - solo de ahí
-// TÉCNICO DE DB.tecnicos - formato: 014 - Aaron Rugel
+// ---------- TÉCNICOS ----------
 function conteoCargarTecnicos() {
   const sel = document.getElementById('cTecnico');
   const info = document.getElementById('cInfoTecnicos');
   if (!sel) return;
-
-  // Si DB aún no llegó, no borres nada, solo avisa y espera
   if (typeof DB === 'undefined' || !DB.tecnicos || !DB.tecnicos.length) {
-    if (info) info.textContent = '⏳ Esperando DB.tecnicos... toca ↻ de nuevo';
+    if (info) info.textContent = '⏳ Esperando DB.tecnicos...';
     return;
   }
-
-  // Si ya tiene más de 1 opción, no lo vuelvas a cargar para no duplicar
-  if (sel.options.length > 1) {
-    if (info) info.textContent = '✅ ' + (sel.options.length - 1) + ' técnicos cargados de DB.tecnicos';
-    return;
-  }
-
-  const valorActual = sel.value;
+  if (sel.options.length > 1) return;
   sel.innerHTML = '<option value="">-- Seleccione Técnico --</option>';
-
   DB.tecnicos.forEach(t => {
     let codigo = '', nombre = '';
-    if (typeof t === 'string') {
-      nombre = t.trim();
-      codigo = '';
-    } else {
-      // Tu formato es: { codigo:"014", nombre:"Aaron Rugel" } o { codigo:"015", nombre:"Cesar Reyes", ... }
-      codigo = String(t.codigo || '').trim();
-      nombre = String(t.nombre || '').trim();
-    }
+    if (typeof t === 'string') { nombre = t.trim(); }
+    else { codigo = String(t.codigo || '').trim(); nombre = String(t.nombre || '').trim(); }
     if (!nombre) return;
     const opt = document.createElement('option');
-    // Valor = código (014) para que la memoria sea conteos_014_CLIENTE
     opt.value = codigo || nombre;
-    // Texto = "014 - Aaron Rugel" como en tu PC
     opt.textContent = codigo ? codigo + ' - ' + nombre : nombre;
     sel.appendChild(opt);
   });
-
-  if (valorActual && sel.querySelector('option[value="' + CSS.escape(valorActual) + '"]')) sel.value = valorActual;
-  if (info) info.textContent = '✅ ' + (sel.options.length - 1) + ' técnicos cargados de DB.tecnicos';
+  if (info) info.textContent = '✅ ' + (sel.options.length - 1) + ' técnicos cargados';
 }
-window.conteoCargarTecnicos = conteoCargarTecnicos;
 
-// CADA VEZ QUE ENTRAS A LA PÁGINA DE CONTEO, CARGA TÉCNICOS
-document.addEventListener('click', (e) => {
-  // Si tocas el botón de menú Conteo o el select, intenta cargar
-  if (e.target && (e.target.closest && e.target.closest('[data-pg="conteo"]'))) {
-    setTimeout(conteoCargarTecnicos, 300);
-    setTimeout(conteoCargarTecnicos, 1000);
-    setTimeout(conteoCargarTecnicos, 2500);
-  }
-});
-
-// POLLING SIN LÍMITE - hasta que DB.tecnicos llegue, no se detiene a los 10 seg
-setInterval(() => {
-  const pg = document.getElementById('pg-conteo');
-  if (!pg) return;
-  const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
-  if (!visible) return;
-  // Si el select DENTRO de pg-conteo está vacío, carga
-  const selConteo = pg.querySelector('#cTecnico');
-  if (selConteo && selConteo.options.length <= 1) conteoCargarTecnicos();
-  const selCliente = pg.querySelector('#cCliente');
-  if (selCliente && selCliente.options.length <= 1) conteoCargarClientes();
-}, 1000);
-
-// ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras Y PRESENTAR EN TABLA ----------
+// ---------- 2. TABLA IMPRESORAS ----------
 function conteoCargarImpresoras() {
   const esPorUserAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const ancho = window.innerWidth || document.documentElement.clientWidth || 9999;
@@ -158,7 +90,6 @@ function conteoCargarImpresoras() {
   }
   if (infoImp) infoImp.textContent = '🔍 Buscando impresoras de ' + codigo + '...';
 
-  function norm(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(/-/g,''); }
   const codigoU = norm(codigo);
   let lista = DB.impresoras.filter(imp => norm(imp.cliente) === codigoU || norm(imp.codigoCliente) === codigoU || norm(imp.codCliente) === codigoU);
   if (!lista.length) lista = DB.impresoras.filter(imp => norm(imp.cliente).includes(codigoU) || codigoU.includes(norm(imp.cliente)));
@@ -171,18 +102,11 @@ function conteoCargarImpresoras() {
     return;
   }
 
-  // ===== CABECERA SEGÚN DISPOSITIVO =====
   if (thead) {
-    if (esCelular) {
-      // CELULAR: Botón | Serie | Modelo | Hecha
-      thead.innerHTML = '<tr><th style="text-align:center">👆</th><th>🔢 SERIE</th><th>🖨️ MODELO</th><th style="text-align:center">✅</th></tr>';
-    } else {
-      // PC: Hecha | Modelo | Serie | Sucursal | Área | Ubicación | Botón
-      thead.innerHTML = '<tr><th style="text-align:center">✅ HECHA</th><th>🖨️ MODELO</th><th>🔢 SERIE</th><th>🏢 SUCURSAL</th><th>📂 ÁREA</th><th>📍 UBICACIÓN</th><th style="text-align:center">👆 SELECCIONAR</th></tr>';
-    }
+    if (esCelular) thead.innerHTML = '<tr><th style="text-align:center">👆</th><th>🔢 SERIE</th><th>🖨️ MODELO</th><th style="text-align:center">✅</th></tr>';
+    else thead.innerHTML = '<tr><th style="text-align:center">✅ HECHA</th><th>🖨️ MODELO</th><th>🔢 SERIE</th><th>🏢 SUCURSAL</th><th>📂 ÁREA</th><th>📍 UBICACIÓN</th><th style="text-align:center">👆 SELECCIONAR</th></tr>';
   }
 
-  // ===== FILAS SEGÚN DISPOSITIVO =====
   tbody.innerHTML = '';
   lista.forEach((imp, idx) => {
     const serie = String(imp.serie || imp.serial || imp.numeroSerie || imp.id || '').trim();
@@ -190,7 +114,6 @@ function conteoCargarImpresoras() {
     const sucursal = imp.sucursal || imp.suc || '-';
     const area = imp.area || imp.departamento || imp.depto || '-';
     const ubic = imp.ubicacion || imp.ubic || '-';
-
     const ya = conteoBuscarGuardado(codigo, serie);
     const badgeHecha = ya
       ? '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;white-space:nowrap">✅ HECHA</span>'
@@ -199,18 +122,17 @@ function conteoCargarImpresoras() {
 
     const tr = document.createElement('tr');
     tr.className = ya ? 'tiene-conteo' : '';
+    tr.dataset.serie = serie; // ✅ AHORA SÍ, antes faltaba
     tr.style.cssText = 'cursor:pointer;background:' + (ya ? '#f0fdf4' : (idx % 2 === 0 ? '#fff' : '#f8fafc'));
     tr.onclick = () => conteoSeleccionarImpresora(serie);
 
     if (esCelular) {
-      // CELULAR: Botón | Serie | Modelo | Hecha
       tr.innerHTML =
         '<td style="text-align:center"><button type="button" class="btn-sel-impresora ' + (ya ? 'modificar' : '') + '" onclick="event.stopPropagation();conteoSeleccionarImpresora(\'' + serie.replace(/'/g, "\\'") + '\')">' + (ya ? '✏️ MODIFICAR' : '📝 SELECCIONAR') + '</button></td>' +
         '<td><b style="color:#18A957;font-size:16px;white-space:nowrap">' + serie + '</b></td>' +
         '<td style="font-weight:700;font-size:13px">' + modelo + '</td>' +
         '<td style="text-align:center;font-size:18px">' + iconoHecha + '</td>';
     } else {
-      // PC: Hecha | Modelo | Serie | Sucursal | Área | Ubicación | Botón
       tr.innerHTML =
         '<td style="text-align:center">' + badgeHecha + '</td>' +
         '<td style="font-weight:800;color:#0f172a;white-space:nowrap">' + modelo + '</td>' +
@@ -223,54 +145,27 @@ function conteoCargarImpresoras() {
     tbody.appendChild(tr);
   });
 }
-window.conteoCargarImpresoras = conteoCargarImpresoras;
-window.conteoForzarCargar = conteoCargarImpresoras;
 
-// BOTÓN FORZADO + DIAGNÓSTICO PARA CELULAR
-function conteoForzarCargar() {
-  const sel = document.getElementById('cCliente');
-  const codigo = sel ? sel.value.trim() : '';
-  const debug = document.getElementById('debugConteo');
-  const info = document.getElementById('cInfoImpresoras');
+// ✅ UN SOLO FORZAR, NO DOS
+function conteoForzarCargar() { conteoCargarImpresoras(); }
 
-  let msg = 'Cliente seleccionado: [' + codigo + ']\n';
-  msg += 'DB existe: ' + (typeof DB !== 'undefined') + '\n';
-  msg += 'DB.impresoras: ' + ((typeof DB !== 'undefined' && DB.impresoras) ? DB.impresoras.length : '0 / undefined') + '\n';
-  if (typeof DB !== 'undefined' && DB.impresoras && DB.impresoras.length) {
-    msg += 'Ejemplo 1er imp: ' + JSON.stringify(DB.impresoras[0]).slice(0, 200) + '\n';
-    const codigoU = codigo.toUpperCase();
-    const coinc = DB.impresoras.filter(imp => String(imp.cliente ?? imp.codigoCliente ?? imp.codCliente ?? imp.clienteCodigo ?? imp.clienteId ?? imp.codigo ?? '').trim().toUpperCase() === codigoU);
-    msg += 'Coincidencias para ' + codigoU + ': ' + coinc.length;
-  }
-  if (debug) debug.textContent = msg;
-  if (info) info.textContent = '🔍 Forzando carga de ' + codigo + '...';
-    alertaAviso("conteoCargarImpresoras", "4");
-  conteoCargarImpresoras();
-}
-window.conteoForzarCargar = conteoForzarCargar;
-
-// ---------- 3. AL TOCAR UNA IMPRESORA DE LA TABLA -> APARECE FORM PARA INGRESAR SU CONTEO ----------
+// ---------- 3. SELECCIONAR ----------
 function conteoSeleccionarImpresora(serie) {
   const codigo = document.getElementById('cCliente')?.value.trim() || '';
   if (!codigo) { alert('Primero selecciona un cliente.'); return; }
   conteoImpresoraSel = String(serie).trim();
-
   document.querySelectorAll('#listaImpresorasConteo tr').forEach((tr, idx) => {
     tr.style.background = idx % 2 === 0 ? '#fff' : '#f8fafc';
     tr.style.outline = 'none';
   });
   const fila = document.querySelector('#listaImpresorasConteo tr[data-serie="' + CSS.escape(conteoImpresoraSel) + '"]');
   if (fila) { fila.style.background = '#f0fdf4'; fila.style.outline = '2px solid #18A957'; }
-
   const imp = conteoImpresorasActual.find(i => String(i.serie || i.serial || i.id || '') === conteoImpresoraSel) || {};
   const modelo = imp.modelo || imp.marca || 'Impresora';
   const cab = document.getElementById('cImpresoraSel');
   if (cab) cab.textContent = '🖨️ ' + modelo + ' | Serie: ' + conteoImpresoraSel + ' | ' + codigo;
-
   const form = document.getElementById('formConteo');
   if (form) form.style.display = 'block';
-
-  // SI YA TIENE CONTEO, LO CARGA PARA MODIFICAR - SI NO, LIMPIO
   const ya = conteoBuscarGuardado(codigo, conteoImpresoraSel);
   document.getElementById('cNegro').value = ya ? ya.negro : '';
   document.getElementById('cColor').value = ya ? ya.color : '';
@@ -278,20 +173,16 @@ function conteoSeleccionarImpresora(serie) {
   document.getElementById('cA3').value = ya ? ya.a3 : '';
   document.getElementById('cObs').value = ya ? (ya.obs || '') : '';
   const f = document.getElementById('cFecha');
-  if (f && !f.value) f.value = new Date().toISOString().slice(0, 10);
-
-  // Cambia el botón si es modificar
+  if (f && !f.value) f.value = conteoFechaLocal();
   const btnGuardar = document.querySelector('#formConteo button');
   if (btnGuardar) {
     btnGuardar.textContent = ya ? '✏️ Actualizar Conteo' : '💾 Guardar Conteo';
     btnGuardar.style.background = ya ? '#f59e0b' : '#18A957';
   }
-
   document.getElementById('cNegro')?.focus();
   if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// Memoria: conteos_USUARIO_CODIGOCLIENTE
 function conteoGetKey(codigo) {
   const user = (typeof getUsuarioActual === 'function' ? getUsuarioActual() : 'tecnico') || 'tecnico';
   return 'conteos_' + user + '_' + codigo;
@@ -300,57 +191,38 @@ function conteoGetLista(codigo) {
   try { return JSON.parse(localStorage.getItem(conteoGetKey(codigo)) || '[]'); } catch (e) { return []; }
 }
 function conteoBuscarGuardado(codigo, serie) {
-  const fecha = document.getElementById('cFecha')?.value || new Date().toISOString().slice(0, 10);
+  const fecha = document.getElementById('cFecha')?.value || conteoFechaLocal();
   const lista = conteoGetLista(codigo);
-  // Busca por serie + fecha de hoy (si cambias la fecha, busca esa fecha)
   return lista.find(c => String(c.serie) === String(serie) && String(c.fecha) === String(fecha)) || null;
 }
 
-// ---------- 4. GUARDAR CONTEO DE LA IMPRESORA SELECCIONADA ----------
+// ---------- 4. GUARDAR ----------
 function conteoGuardar() {
   const codigo = document.getElementById('cCliente')?.value.trim() || '';
   if (!codigo) { alert('Selecciona un cliente.'); return; }
   if (!conteoImpresoraSel) { alert('Toca una impresora de la tabla.'); return; }
-
   const negro = parseInt(document.getElementById('cNegro')?.value || '0', 10) || 0;
   const color = parseInt(document.getElementById('cColor')?.value || '0', 10) || 0;
   const escaneo = parseInt(document.getElementById('cEscaneo')?.value || '0', 10) || 0;
   const a3 = parseInt(document.getElementById('cA3')?.value || '0', 10) || 0;
-  const fecha = document.getElementById('cFecha')?.value || new Date().toISOString().slice(0, 10);
+  const fecha = document.getElementById('cFecha')?.value || conteoFechaLocal();
   const obs = document.getElementById('cObs')?.value.trim() || '';
   if (negro === 0 && color === 0 && escaneo === 0 && a3 === 0) { alert('Ingresa al menos un conteo.'); return; }
-
   const sel = document.getElementById('cCliente');
   const nombreCliente = sel.selectedIndex >= 0 ? (sel.options[sel.selectedIndex].dataset.nombre || '') : '';
-
   const key = conteoGetKey(codigo);
   let lista = conteoGetLista(codigo);
-
-  // ¿YA EXISTE ESTA SERIE + ESTA FECHA? -> ACTUALIZAR, NO DUPLICAR
   const idxExistente = lista.findIndex(c => String(c.serie) === String(conteoImpresoraSel) && String(c.fecha) === String(fecha));
   const esActualizacion = idxExistente !== -1;
-
   const registro = { cliente: codigo, clienteNombre: nombreCliente, serie: conteoImpresoraSel, negro, color, escaneo, a3, fecha, obs, creado: new Date().toISOString() };
-  if (esActualizacion) {
-    lista[idxExistente] = registro;
-  } else {
-    lista.push(registro);
-  }
+  if (esActualizacion) lista[idxExistente] = registro; else lista.push(registro);
   localStorage.setItem(key, JSON.stringify(lista));
-
   ['cNegro', 'cColor', 'cEscaneo', 'cA3', 'cObs'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-
   if (typeof mostrarModalDinamico === 'function') {
-    mostrarModalDinamico(
-      (esActualizacion ? '✏️ Conteo Actualizado' : '✅ Conteo Guardado') + ' | ' + codigo + ' - ' + conteoImpresoraSel,
-      'Negro: <b>' + negro + '</b> • Color: <b>' + color + '</b> • Escaneo: <b>' + escaneo + '</b> • A3: <b>' + a3 + '</b><br>Fecha: <b>' + fecha + '</b>',
-      esActualizacion ? '#f59e0b' : '#18A957'
-    );
+    mostrarModalDinamico((esActualizacion ? '✏️ Conteo Actualizado' : '✅ Conteo Guardado') + ' | ' + codigo + ' - ' + conteoImpresoraSel, 'Negro: <b>' + negro + '</b> • Color: <b>' + color + '</b> • Escaneo: <b>' + escaneo + '</b> • A3: <b>' + a3 + '</b><br>Fecha: <b>' + fecha + '</b>', esActualizacion ? '#f59e0b' : '#18A957');
   } else { alert(esActualizacion ? 'Actualizado' : 'Guardado ' + conteoImpresoraSel); }
-
   conteoMostrarGuardados();
-      alertaAviso("conteoCargarImpresoras", "5");
-  conteoCargarImpresoras(); // Refresca la tabla para que la fila pase a ✅ YA INGRESADO
+  conteoCargarImpresoras();
 }
 
 function conteoMostrarGuardados() {
@@ -371,19 +243,17 @@ function conteoMostrarGuardados() {
   });
 }
 
-
-
-// ---------- INICIO + SEGUROS PARA CELULAR ----------
-document.addEventListener('DOMContentLoaded', () => setTimeout(conteoCargarClientes, 300));
-
-// 1. Cuando cambia el cliente, carga impresoras
-document.addEventListener('change', (e) => {
-  alertaAviso("conteoCargarImpresoras", "6");
-  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
+// ---------- INICIO - UN SOLO LISTENER, UN SOLO POLLING ----------
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(conteoCargarClientes, 300);
+  setTimeout(conteoCargarTecnicos, 300);
 });
-
-// 3. POLLING - EL QUE ARREGLA CELULAR:
-// Si ya hay cliente seleccionado pero la tabla sigue con el texto inicial, carga solo
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
+}, true);
+document.addEventListener('blur', (e) => {
+  if (e.target && e.target.id === 'cCliente') setTimeout(conteoCargarImpresoras, 200);
+}, true);
 setInterval(() => {
   const pg = document.getElementById('pg-conteo');
   const sel = document.getElementById('cCliente');
@@ -391,24 +261,19 @@ setInterval(() => {
   if (!pg || !sel || !tbody) return;
   const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
   if (!visible) return;
-
-  // A. Si no hay clientes, cárgalos
   if (sel.options.length <= 1) { conteoCargarClientes(); return; }
-
-  // B. Si ya hay cliente pero la tabla está vacía / con texto inicial -> carga impresoras
   const textoTabla = tbody.innerText || '';
   const tablaVacia = textoTabla.includes('Selecciona un cliente') || textoTabla.includes('Cargando impresoras') || tbody.children.length === 0;
-  if (sel.value && tablaVacia) {
-        alertaAviso("conteoCargarImpresoras", "7");
-    conteoCargarImpresoras();
-  }
+  if (sel.value && tablaVacia) conteoCargarImpresoras();
+  const selTec = document.getElementById('cTecnico');
+  if (selTec && selTec.options.length <= 1) conteoCargarTecnicos();
 }, 1000);
 
 window.conteoCargarClientes = conteoCargarClientes;
+window.conteoCargarTecnicos = conteoCargarTecnicos;
 window.conteoCargarImpresoras = conteoCargarImpresoras;
+window.conteoForzarCargar = conteoForzarCargar;
 window.conteoSeleccionarImpresora = conteoSeleccionarImpresora;
 window.conteoGuardar = conteoGuardar;
-window.conteoSeleccionarImpresora = conteoSeleccionarImpresora;
 window.conteoGuardarConteo = conteoGuardar;
-
-document.addEventListener('change', (e) => { if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras(); }, true);
+window.conteoFechaLocal = conteoFechaLocal;
