@@ -132,96 +132,64 @@ setInterval(() => {
 
 // ---------- 2. AL SELECCIONAR CLIENTE -> FILTRAR SUS IMPRESORAS DESDE DB.impresoras Y PRESENTAR EN TABLA ----------
 function conteoCargarImpresoras() {
-  // CORREGIDO: ancho sí está definido ahora
-  const esPorUserAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  const ancho = window.innerWidth || document.documentElement.clientWidth || 9999;
-  const esCelular = esPorUserAgent || ancho <= 768;
-
   const sel = document.getElementById('cCliente');
   const codigo = sel ? sel.value.trim() : '';
-  const tbody = document.getElementById('listaImpresorasConteo');
-  const thead = document.querySelector('#tablaImpresorasConteo thead');
+  const cont = document.getElementById('listaImpresorasConteo');
   const infoImp = document.getElementById('cInfoImpresoras');
   const form = document.getElementById('formConteo');
   if (form) form.style.display = 'none';
   conteoImpresoraSel = null;
 
-  if (infoImp) infoImp.textContent = '🔍 Buscando impresoras de ' + codigo + '...';
-
   if (!codigo) {
-    if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>';
+    if (cont) cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:20px">Selecciona un cliente para ver sus impresoras</div>';
     if (infoImp) infoImp.textContent = '';
     return;
   }
-
   if (typeof DB === 'undefined' || !DB.impresoras || !DB.impresoras.length) {
-    if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px">⏳ Cargando impresoras...</td></tr>';
-    alertaAviso("conteoCargarImpresoras", "3");
+    if (cont) cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px">⏳ Cargando impresoras...</div>';
     setTimeout(conteoCargarImpresoras, 800);
     return;
   }
+  if (infoImp) infoImp.textContent = '🔍 Buscando impresoras de ' + codigo + '...';
 
-  // FILTRO - solo las impresoras de ese cliente
   function norm(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(/-/g,''); }
   const codigoU = norm(codigo);
-  const lista = DB.impresoras.filter(imp => {
-    return norm(imp.cliente) === codigoU ;
-  });
+  let lista = DB.impresoras.filter(imp => norm(imp.cliente) === codigoU || norm(imp.codigoCliente) === codigoU || norm(imp.codCliente) === codigoU);
+  if (!lista.length) {
+    lista = DB.impresoras.filter(imp => norm(imp.cliente).includes(codigoU) || codigoU.includes(norm(imp.cliente)));
+  }
 
   conteoImpresorasActual = lista;
   if (infoImp) infoImp.textContent = lista.length ? '✅ ' + lista.length + ' impresoras encontradas' : '⚠️ Sin impresoras';
-
   if (!lista.length) {
-    if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;padding:16px;font-weight:700">⚠️ Este cliente no tiene impresoras en DB.impresoras</td></tr>';
+    if (cont) cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#ef4444;padding:20px;font-weight:700">⚠️ Este cliente no tiene impresoras</div>';
     return;
   }
 
-  // --- CABECERA SEGÚN DISPOSITIVO ---
-  if (thead) {
-    if (esCelular) {
-      thead.innerHTML = '<tr style="background:#18A957;color:#fff"><th style="padding:10px 8px;text-align:left">🔢 SERIE</th><th style="padding:10px 8px;text-align:center">➡️</th></tr>';
-    } else {
-      thead.innerHTML = '<tr style="background:#18A957;color:#fff"><th style="padding:10px 8px;text-align:left">🖨️ MODELO</th><th style="padding:10px 8px;text-align:left">🔢 SERIE</th><th style="padding:10px 8px;text-align:left">📍 UBICACIÓN</th><th style="padding:10px 8px;text-align:center">➡️</th></tr>';
-    }
-  }
-
-  // --- FILAS SEGÚN DISPOSITIVO ---
-tbody.innerHTML = '';
-  lista.forEach((imp, idx) => {
+  // ✅ CREA LOS DIV - UNO POR IMPRESORA
+  cont.innerHTML = '';
+  lista.forEach((imp) => {
     const serie = String(imp.serie || imp.serial || imp.numeroSerie || imp.id || '').trim();
     const modelo = imp.modelo || imp.marca || imp.equipo || 'Impresora';
     const ubic = imp.ubicacion || imp.area || imp.sucursal || '-';
-
-    // ¿YA TIENE CONTEO INGRESADO? - revisa memoria
     const ya = conteoBuscarGuardado(codigo, serie);
-    const badge = ya
-      ? '<div style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:900;margin-top:4px"> ✅ </div>'
-      : '<div style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:900;margin-top:4px"> ⏳ </div>';
-    const btnTexto = ya ? '✏️ MODIFICAR' : '📝 INGRESAR CONTEO';
-    const btnColor = ya ? '#f59e0b' : '#18A957';
 
-    const tr = document.createElement('tr');
-    // Si ya tiene conteo, fila en verde clarito para que se vea de una
-    tr.style.cssText = 'border-bottom:1px solid #e2e8f0;cursor:pointer;background:' + (ya ? '#f0fdf4' : (idx % 2 === 0 ? '#fff' : '#f8fafc'));
-    tr.dataset.serie = serie;
-    tr.onclick = () => conteoSeleccionarImpresora(serie);
-
-    if (esCelular) {
-      // CELULAR: SERIE + estado + botón
-      tr.innerHTML =
-        '<td style="padding:14px 8px;white-space:nowrap"><b style="color:#18A957;font-size:17px">' + serie + '</b><br>' + badge + '</td>' +
-        '<td style="padding:10px 8px;text-align:center"><span style="background:' + btnColor + ';color:#fff;padding:10px 16px;border-radius:10px;display:inline-block;font-weight:900;font-size:13px;white-space:nowrap">' + btnTexto + '</span></td>';
-    } else {
-      // PC: tabla completa + estado
-      tr.innerHTML =
-        '<td style="padding:10px 8px;font-weight:800;color:#0f172a;white-space:nowrap">' + modelo + '<br>' + badge + '</td>' +
-        '<td style="padding:10px 8px;white-space:nowrap"><b style="color:#18A957">' + serie + '</b></td>' +
-        '<td style="padding:10px 8px;color:#64748b;white-space:nowrap">' + ubic + '</td>' +
-        '<td style="padding:10px 8px;text-align:center"><span style="background:' + btnColor + ';color:#fff;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900">' + (ya ? '✏️' : '›') + '</span></td>';
-    }
-    tbody.appendChild(tr);
+    const div = document.createElement('div');
+    div.className = 'card-impresora' + (ya ? ' tiene-conteo' : '');
+    div.onclick = () => conteoSeleccionarImpresora(serie);
+    div.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:start">' +
+        '<div class="serie">🔢 ' + serie + '</div>' +
+        (ya ? '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900">✅ LISTO</span>' : '<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900">⏳ PENDIENTE</span>') +
+      '</div>' +
+      '<div class="modelo">🖨️ ' + modelo + '</div>' +
+      '<div class="ubic">📍 ' + ubic + '</div>' +
+      '<button class="btn ' + (ya ? 'modificar' : '') + '" type="button">' + (ya ? '✏️ MODIFICAR CONTEO' : '📝 INGRESAR CONTEO') + '</button>';
+    cont.appendChild(div);
   });
 }
+window.conteoCargarImpresoras = conteoCargarImpresoras;
+window.conteoForzarCargar = conteoCargarImpresoras;
 
 // BOTÓN FORZADO + DIAGNÓSTICO PARA CELULAR
 function conteoForzarCargar() {
@@ -407,3 +375,6 @@ window.conteoSeleccionarImpresora = conteoSeleccionarImpresora;
 window.conteoGuardar = conteoGuardar;
 window.conteoSeleccionarImpresora = conteoSeleccionarImpresora;
 window.conteoGuardarConteo = conteoGuardar;
+
+document.addEventListener('change', (e) => { if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras(); }, true);
+document.addEventListener('blur', (e) => { if (e.target && e.target.id === 'cCliente') setTimeout(conteoCargarImpresoras, 200); }, true);
