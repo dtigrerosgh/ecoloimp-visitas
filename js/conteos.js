@@ -275,5 +275,4 @@ window.conteoCargarImpresoras = conteoCargarImpresoras;
 window.conteoForzarCargar = conteoForzarCargar;
 window.conteoSeleccionarImpresora = conteoSeleccionarImpresora;
 window.conteoGuardar = conteoGuardar;
-window.conteoGuardarConteo = conteoGuardar;
 window.conteoFechaLocal = conteoFechaLocal;
