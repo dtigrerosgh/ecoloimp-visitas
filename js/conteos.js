@@ -1,369 +1,278 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ECOLOIMP S.A.</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-  *{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif !important}
-  body{font-size:14px; line-height:1.5; letter-spacing:-.2px; -webkit-font-smoothing:antialiased}
-  input, select, textarea, button{font-family:'Inter',system-ui,sans-serif !important; font-size:13px !important}
-  table th{font-size:11px !important; letter-spacing:.5px !important; font-weight:800 !important}
-  table td{font-size:12.5px !important; line-height:1.4 !important}
-  *{box-sizing:border-box !important}
-  @media (max-width:768px){
-      #bloqueAutoriza{grid-template-columns:1fr !important}
-   #bloqueAutoriza input{width:100% !important}
+// ===== CONTEO ECOLOIMP - v149 LIMPIO =====
+// 1. Cliente -> 2. Filtra DB.impresoras -> 3. Tabla -> 4. Tocas fila -> 5. Form -> 6. Guardar
+
+let conteoImpresoraSel = null;
+let conteoImpresorasActual = [];
+
+function conteoFechaLocal() {
+  const h = new Date();
+  return h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
+}
+function norm(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, '').replace(/-/g, ''); }
+
+// ---------- 1. CLIENTES ----------
+function conteoCargarClientes() {
+  const sel = document.getElementById('cCliente');
+  if (!sel) return;
+  if (typeof DB === 'undefined' || !DB.clientes || !DB.clientes.length) {
+    const i = document.getElementById('cInfoCliente');
+    if (i) i.textContent = '⏳ Cargando clientes...';
+    setTimeout(conteoCargarClientes, 800);
+    return;
   }
-  /* ✅ GRID IMPRESORAS - PC Y CELULAR */
-.grid-impresoras{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin-top:12px;
+  if (sel.options.length > 1) return;
+  sel.innerHTML = '<option value="">-- Seleccione Cliente --</option>';
+  DB.clientes.forEach(c => {
+    const codigo = String(c.codigo || c.id || '').trim();
+    const nombre = c.nombre || c.razonSocial || codigo;
+    if (!codigo) return;
+    const opt = document.createElement('option');
+    opt.value = codigo;
+    opt.textContent = nombre + ' (' + codigo + ')';
+    opt.dataset.nombre = nombre;
+    sel.appendChild(opt);
+  });
+  const info = document.getElementById('cInfoCliente');
+  if (info) info.textContent = '✅ ' + DB.clientes.length + ' clientes cargados';
+  const f = document.getElementById('cFecha');
+  if (f && !f.value) f.value = conteoFechaLocal();
 }
-.card-impresora{
-  background:#fff;
-  border:2px solid #e2e8f0;
-  border-radius:14px;
-  padding:14px;
-  cursor:pointer;
-  transition:all .15s;
+
+// ---------- TÉCNICOS ----------
+function conteoCargarTecnicos() {
+  const sel = document.getElementById('cTecnico');
+  const info = document.getElementById('cInfoTecnicos');
+  if (!sel) return;
+  if (typeof DB === 'undefined' || !DB.tecnicos || !DB.tecnicos.length) {
+    if (info) info.textContent = '⏳ Esperando DB.tecnicos...';
+    return;
+  }
+  if (sel.options.length > 1) return;
+  sel.innerHTML = '<option value="">-- Seleccione Técnico --</option>';
+  DB.tecnicos.forEach(t => {
+    let codigo = '', nombre = '';
+    if (typeof t === 'string') { nombre = t.trim(); }
+    else { codigo = String(t.codigo || '').trim(); nombre = String(t.nombre || '').trim(); }
+    if (!nombre) return;
+    const opt = document.createElement('option');
+    opt.value = codigo || nombre;
+    opt.textContent = codigo ? codigo + ' - ' + nombre : nombre;
+    sel.appendChild(opt);
+  });
+  if (info) info.textContent = '✅ ' + (sel.options.length - 1) + ' técnicos cargados';
 }
-.card-impresora:active{ transform:scale(.98); border-color:#18A957; }
-.card-impresora.tiene-conteo{ background:#f0fdf4; border-color:#86efac; }
-.card-impresora .serie{ font-size:19px; font-weight:900; color:#18A957; word-break:break-all; }
-.card-impresora .modelo{ font-size:13px; font-weight:800; color:#0f172a; margin-top:4px; }
-.card-impresora .ubic{ font-size:12px; color:#64748b; margin-top:2px; }
-.card-impresora .btn{ margin-top:12px; background:#18A957; color:#fff; border:0; border-radius:10px; padding:12px; width:100%; font-weight:900; font-size:14px; }
-.card-impresora .btn.modificar{ background:#f59e0b; }
 
-@media (max-width:768px){
-  .grid-impresoras{ grid-template-columns:1fr; }
-  .card-impresora{ padding:16px; }
-  .card-impresora .serie{ font-size:22px; }
-  .card-impresora .btn{ padding:14px; font-size:15px; }
-}
-</style>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
+// ---------- 2. TABLA IMPRESORAS ----------
+function conteoCargarImpresoras() {
+  const esPorUserAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const ancho = window.innerWidth || document.documentElement.clientWidth || 9999;
+  const esCelular = esPorUserAgent || ancho <= 768;
 
+  const sel = document.getElementById('cCliente');
+  const codigo = sel ? sel.value.trim() : '';
+  const tbody = document.getElementById('listaImpresorasConteo');
+  const thead = document.getElementById('theadImpresorasConteo');
+  const infoImp = document.getElementById('cInfoImpresoras');
+  const form = document.getElementById('formConteo');
+  if (form) form.style.display = 'none';
+  conteoImpresoraSel = null;
 
-<div id="loginPage">
-  <div class="login-card">
-    <img src="img/logo.png" alt="ECOLOIMP" class="logo-img">
-    <h2>Iniciar Sesión</h2>
-    <p style="font-size:11px;color:#64748b;font-weight:700">ECOLOGIA EN IMPRESION S.A.</p>
-    <div id="loadStatus" class="status loading">⏳ Cargando automáticamente data/*.txt...</div>
-    <div class="input-group"><label>Usuario</label><input id="lgUser" type="text" value="ADMIN"></div>
-    <div class="input-group"><label>Contraseña</label><input id="lgPass" type="password" value="112205"></div>
-    <button id="btnLogin" class="btn primary" disabled onclick="login()">⏳ Esperando txt...</button>
-    <p class="help">Usuarios desde <b>data/usuarios.txt</b> → usuario;password;nombre;tipo</p>
-  </div>
-  <footer class="login-footer">© 2026 DT Soluciones Informáticas</footer>
-</div>
+  if (!codigo) {
+    if (thead) thead.innerHTML = '';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>';
+    if (infoImp) infoImp.textContent = '';
+    return;
+  }
+  if (typeof DB === 'undefined' || !DB.impresoras || !DB.impresoras.length) {
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px">⏳ Cargando impresoras...</td></tr>';
+    setTimeout(conteoCargarImpresoras, 800);
+    return;
+  }
+  if (infoImp) infoImp.textContent = '🔍 Buscando impresoras de ' + codigo + '...';
 
-<div id="app">
-  <header> 
-    <button id="btnDrawer" onclick="abrirDrawer()">☰</button>  
-    <div class="header-logo"><img src="img/logo.png" alt="logo"><span></span></div>
-    <div class="header-actions">
-      <div style="text-align:right;line-height:1.2">
-        <div id="uUsuario" style="font-weight:900;font-size:13px;color:#18a957"></div>
-        <div id="uName" style="font-weight:700;font-size:12px"></div>
-        <small id="uRole" style="color:#64748b;font-size:11px"></small>
-      </div>
-    </div>
-  </header>
+  const codigoU = norm(codigo);
+  let lista = DB.impresoras.filter(imp => norm(imp.cliente) === codigoU || norm(imp.codigoCliente) === codigoU || norm(imp.codCliente) === codigoU);
+  if (!lista.length) lista = DB.impresoras.filter(imp => norm(imp.cliente).includes(codigoU) || codigoU.includes(norm(imp.cliente)));
 
-<nav class="nav">
-  <!-- DRAWER - SOLO SE USA EN CELULAR -->
-  <div id="fondoDrawer" onclick="cerrarDrawer()"></div>
-<aside id="drawerMenu">
-  <div class="drawer-header">
-    <div style="display:flex;align-items:center;gap:10px">
-      <img src="img/logo.png" style="width:38px;height:38px;object-fit:contain;background:#fff;border-radius:8px;padding:2px">
-      <div style="line-height:1.1">
-        <div style="font-size:16px;font-weight:900;color:#fff">ECOLOIMP</div>
-        <small style="font-size:10px;color:#D1FAE5">ECOLOGIA EN IMPRESION S.A.</small>
-      </div>
-    </div>
-    <button type="button" onclick="cerrarDrawer()">✕</button>
-  </div>
-  <div id="drawerLinks">
-    <button onclick="showPage('bienvenida');cerrarDrawer()">🏠 Bienvenida</button>
-    <button onclick="showPage('visitas');cerrarDrawer()">🛠️ Visita Técnica</button>
-    <button onclick="showPage('conteo');cerrarDrawer(); setTimeout(()=>{ if(window.conteoPonerFechaHoy) window.conteoPonerFechaHoy(); },300); setTimeout(()=>{ if(window.conteoPonerFechaHoy) window.conteoPonerFechaHoy(); },1000);">🖨️ Conteo de Impresiones</button>
-    <button onclick="showPage('inventarios');cerrarDrawer()">📦 Toma de Inventario</button>
-    <button onclick="logout();cerrarDrawer()">🚪 Salir</button>
-  </div>
-  <div style="margin-top:auto;padding:16px;text-align:center;color:#D1FAE5;font-size:11px">© 2026 DT Soluciones Informáticas</div>
-</aside>
+  conteoImpresorasActual = lista;
+  if (infoImp) infoImp.textContent = lista.length ? '✅ ' + lista.length + ' impresoras encontradas' : '⚠️ Sin impresoras';
+  if (!lista.length) {
+    if (thead) thead.innerHTML = '';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#ef4444;padding:16px;font-weight:700">⚠️ Este cliente no tiene impresoras</td></tr>';
+    return;
+  }
 
-  <!-- MENU PC - AHORA SÍ DENTRO DEL DIV -->
-  <div id="menuPrincipal" class="menu">
-    <button data-p="bienvenida" class="active" onclick="showPage('bienvenida')">🏠 Bienvenida</button>
-    <button data-p="visitas" onclick="showPage('visitas')">🛠️ Visita Técnica</button>
-    <button data-p="conteo" onclick="showPage('conteo'); setTimeout(()=>{ if(window.conteoPonerFechaHoy) window.conteoPonerFechaHoy(); },300);">🖨️ Conteo de Impresiones</button>    
-    <button data-p="inventarios" onclick="showPage('inventarios')">📦 Toma de Inventario</button>
-    <button data-p="salir" onclick="logout()">🚪 Salir</button>
-  </div>
-</nav>
+  if (thead) {
+    if (esCelular) thead.innerHTML = '<tr><th style="text-align:center">👆</th><th>🔢 SERIE</th><th>🖨️ MODELO</th><th style="text-align:center">✅</th></tr>';
+    else thead.innerHTML = '<tr><th style="text-align:center">✅ HECHA</th><th>🖨️ MODELO</th><th>🔢 SERIE</th><th>🏢 SUCURSAL</th><th>📂 ÁREA</th><th>📍 UBICACIÓN</th><th style="text-align:center">👆 SELECCIONAR</th></tr>';
+  }
 
-  <main>
-    <!-- 1 BIENVENIDA -->
-    <div id="pg-bienvenida" class="page active">
-      <div class="card">
-        <h2>Bienvenido, <span id="welcomeName"></span> 👋</h2>
-        <div class="info-text green">📊 En esta sección puedes visualizar el resumen general del sistema. Aquí se muestra la cantidad total de registros cargados automáticamente desde los archivos .txt de la carpeta data. Te permite verificar que la carga de usuarios, clientes, bodegas, técnicos, impresoras, inventarios y productos fue exitosa antes de iniciar tus labores.</div>
-        <div class="kpis" style="margin-top:16px">
-          <div class="card kpi"><div class="num" id="kpiUsuarios">0</div><small>usuarios.txt</small></div>
-          <div class="card kpi"><div class="num" id="kpiCli">0</div><small>clientes.txt</small></div>
-          <div class="card kpi"><div class="num" id="kpiBod">0</div><small>bodegas.txt</small></div>
-          <div class="card kpi"><div class="num" id="kpiTec">0</div><small>tecnicos.txt</small></div>
-          <div class="card kpi"><div class="num" id="kpiTra">0</div><small>trabajos.txt</small></div>
-          <div class="card kpi"><div class="num" id="kpiImp">0</div><small>impresoras.txt</small></div>
-          <div class="card kpi"><div class="num" id="kpiInv">0</div><small>inventarios.txt</small></div>
-          <div class="card kpi"><div class="num" id="kpiPro">0</div><small>productos.txt</small></div>
-          <div class="card kpi" style="background:#f0fdf4"><div class="num" id="kpiTotal" style="color:#16a34a">0</div><small>TOTAL</small></div>
-        </div>
-      </div>
-    </div>
+  tbody.innerHTML = '';
+  lista.forEach((imp, idx) => {
+    const serie = String(imp.serie || imp.serial || imp.numeroSerie || imp.id || '').trim();
+    const modelo = imp.modelo || imp.marca || imp.equipo || 'Impresora';
+    const sucursal = imp.sucursal || imp.suc || '-';
+    const area = imp.area || imp.departamento || imp.depto || '-';
+    const ubic = imp.ubicacion || imp.ubic || '-';
+    const ya = conteoBuscarGuardado(codigo, serie);
+    const badgeHecha = ya
+      ? '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;white-space:nowrap">✅ HECHA</span>'
+      : '<span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;white-space:nowrap">⏳ PENDIENTE</span>';
+    const iconoHecha = ya ? '✅' : '⏳';
 
-    <!-- 2 VISITA TECNICA - PROFESIONAL -->
-<div id="pg-visitas" class="page">
-  <div class="card">
-<!-- ===== DESCRIPCIÓN DE LA PÁGINA - VISITAS ===== -->
-<div style="background:#0f172a;border-radius:14px;padding:16px;margin-bottom:12px;color:#fff">
-  <div style="display:flex;align-items:center;gap:10px">
-    <div style="background:#18A957;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">🛠️</div>
-    <div>
-      <div style="font-weight:900;font-size:17px;line-height:1.1">ECOLOIMP S.A. - Visitas</div>
-      <div style="font-size:12px;color:#94a3b8;margin-top:2px">Reporte de visita técnica por cliente e impresora</div>
-    </div>
-  </div>
+    const tr = document.createElement('tr');
+    tr.className = ya ? 'tiene-conteo' : '';
+    tr.dataset.serie = serie; // ✅ AHORA SÍ, antes faltaba
+    tr.style.cssText = 'cursor:pointer;background:' + (ya ? '#f0fdf4' : (idx % 2 === 0 ? '#fff' : '#f8fafc'));
+    tr.onclick = () => conteoSeleccionarImpresora(serie);
 
-  <p style="margin:12px 0 0 0;font-size:13.5px;line-height:1.5;color:#e2e8f0">
-    En esta página registra la <b style="color:#fff">visita técnica realizada</b> en cada impresora del cliente seleccionado.
-    Selecciona el cliente, elige la impresora de la lista, llena los datos de la visita y al final firma el cliente.
-    Al enviar, se genera el PDF + TXT y se envía por correo a Administración.
-  </p>
-
-  <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
-    <span style="background:#18A957;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">1️⃣ ELIGE CLIENTE</span>
-    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">2️⃣ ELIGE IMPRESORA</span>
-    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">3️⃣ LLENA VISITA</span>
-    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">4️⃣ FIRMA Y ENVÍA</span>
-  </div>
-
-  <div style="margin-top:12px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.5;color:#cbd5e1">
-    <b style="color:#fff">📋 Datos de la visita</b> &nbsp;•&nbsp; <b style="color:#fff">🖨️ Serie / Modelo</b> &nbsp;•&nbsp; <b style="color:#fff">✍️ Firma del cliente</b><br>
-    <span style="color:#94a3b8">Puedes agregar varias impresoras del mismo cliente antes de enviar. Al enviar se limpian solo las visitas de ese cliente.</span>
-  </div>
-</div>
-    <label>1 Seleccione Cliente</label>
-    <select id="vCliente" class="form-control" onchange="filtrarImpresorasCliente()">
-      <option value="">-- Seleccione un cliente --</option>
-    </select>
-    <div id="debugDispositivo" style="font-size:11px;color:#64748b;padding:4px"></div>
-    <div style="margin-top:15px">
-      <div id="listaImpresoras"></div>
-      <div id="datosImpresoraSeleccionada" class="printer-details-card"></div>
-      <div id="formDatosVisita"></div>
-      <div id="listaVisitasSesion"></div>
-      <div id="historialVisitas" style="margin-top:20px"></div>
-    </div>
-    <div id="firmaCliente">
-      <div style="border:2px solid #000;border-radius:12px;padding:12px;background:#f8fafc">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <b style="font-size:13px">FIRMA DE CONFORMIDAD</b>
-          <button onclick="limpiarFirma()" type="button" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:5px 12px;font-weight:700;cursor:pointer">Limpiar</button>
-        </div>
-        <canvas id="canvasFirma" width="600" height="250" style="width:100%;height:180px;border:2px dashed #94a3b8;border-radius:8px;touch-action:none;background:#fff;display:block"></canvas>
-        <div id="estadoFirma" style="font-size:11px;color:#64748b;margin-top:6px">Si no firma aqui, quedara la linea para firmar a mano en el PDF</div>
-      </div>
-    <div id="bloqueAutoriza" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;width:100%">
-      <div>
-        <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Nombre del cliente que autoriza</label>
-        <input id="vAutoriza" placeholder="Ej: Juan Perez" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px">
-      </div>
-      <div>
-        <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Copia Email</label>
-        <input id="vEmail" placeholder="cliente@empresa.com" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px">
-      </div>
-    </div>
-  </div>
-    <button onclick="enviarCorreoVisita()" style="width:100%;margin-top:12px;padding:12px;border-radius:10px;font-weight:800">Graba Archivos y Envia Correo</button>
-    <div id="vMessage" style="margin-top:10px;font-size:13px;font-weight:700"></div>
-  </div>
-</div>
-
-<!-- 3 CONTEO -->
-<div id="pg-conteo" class="page">
-  <div class="card">
-<!-- ===== DESCRIPCIÓN DE LA PÁGINA - CONTEOS ===== -->
-<div style="background:#0f172a;border-radius:14px;padding:16px;margin-bottom:12px;color:#fff">
-  <div style="display:flex;align-items:center;gap:10px">
-    <div style="background:#18A957;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">🖨</div>
-    <div>
-      <div style="font-weight:900;font-size:17px;line-height:1.1">ECOLOIMP S.A. - Conteos</div>
-      <div style="font-size:12px;color:#94a3b8;margin-top:2px">Conteo de impresiones por cliente e impresora</div>
-    </div>
-  </div>
-  <p style="margin:12px 0 0 0;font-size:13.5px;line-height:1.5;color:#e2e8f0">
-    En esta página registra el <b style="color:#fff">conteo de impresiones realizado</b> en cada impresora del cliente seleccionado.
-    Selecciona la fecha, el técnico y el cliente, elige la impresora de la lista, llena los 4 conteos y guarda.
-    Al guardar, el conteo queda registrado para ese cliente.
-  </p>
-  <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
-    <span style="background:#18A957;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">1⃣ FECHA Y TÉCNICO</span>
-    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">2⃣ ELIGE CLIENTE</span>
-    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">3⃣ ELIGE IMPRESORA</span>
-    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">4⃣ LLENA Y GUARDA</span>
-  </div>
-  <div style="margin-top:12px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.5;color:#cbd5e1">
-    <b style="color:#fff">⚫ Negro</b> &nbsp;•&nbsp; <b style="color:#fff">🎨 Color</b> &nbsp;•&nbsp; <b style="color:#fff">📄 Escaneo</b> &nbsp;•&nbsp; <b style="color:#fff">📐 A3</b><br>
-    <span style="color:#94a3b8">Puedes guardar varias impresoras del mismo cliente una por una. Si ya tiene conteo, el botón cambia a Modificar.</span>
-  </div>
-</div>    
-    <div style="background:#18A957;color:#fff;padding:14px;border-radius:14px 14px 0 0;font-weight:900;text-align:center;font-size:16px">ECOLOIMP - Conteos</div>
-    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px">
-      <div style="font-weight:900;font-size:14px;margin-bottom:10px">Datos del Conteo</div>
-      <div class="gridFechaTecnico">
-        <div><label style="font-weight:800;font-size:12px">FECHA</label><input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px"></div>
-        <div><label style="font-weight:800;font-size:12px">TECNICO</label>
-          <select id="cTecnico" onclick="conteoCargarTecnicos()" onfocus="conteoCargarTecnicos()" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-            <option value="">-- Seleccione Tecnico --</option>
-          </select>
-          <div id="cInfoTecnicos" style="font-size:11px;color:#64748b;margin-top:4px"></div>
-        </div>
-      </div>
-      <div style="margin-top:10px">
-        <label style="font-weight:800;font-size:12px">OBSERVACION</label>
-        <input id="cObs" placeholder="Opcional - Ej: Toner bajo, Atasco..." style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px">
-      </div>
-    </div>
-
-    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
-      <label style="font-weight:800;font-size:12px">CLIENTE</label>
-      <select id="cCliente" style="width:100%;margin-top:6px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-        <option value="">-- Seleccione Cliente --</option>
-      </select>
-      <button onclick="conteoForzarCargar()" style="width:100%;margin-top:10px;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px">VER IMPRESORAS DE ESTE CLIENTE</button>
-      <div id="cInfoCliente" style="margin-top:8px;font-size:13px;color:#64748b"></div>
-      <div id="debugConteo" style="margin-top:6px;font-size:11px;color:#ef4444;white-space:pre-wrap"></div>
-    </div>
-
-    <div id="cInfoImpresoras" style="margin-top:12px;font-size:13px;color:#18A957;font-weight:800"></div>
-    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-top:8px;overflow:hidden;overflow-x:auto">
-      <table id="tablaImpresorasConteo" style="width:100%;border-collapse:collapse;min-width:520px">
-        <thead id="theadImpresorasConteo"></thead>
-        <tbody id="listaImpresorasConteo">
-          <tr>
-            <td colspan="7" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div id="formConteo" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
-      <div id="cImpresoraSel" style="background:#0f172a;color:#fff;padding:12px;border-radius:10px;font-weight:800;text-align:center"></div>
-      <div style="overflow-x:auto;margin-top:12px">
-        <table style="width:100%;border-collapse:collapse;min-width:520px">
-          <thead>
-            <tr style="background:#0f172a;color:#fff">
-              <th style="padding:8px;text-align:center">NEGRO</th>
-              <th style="padding:8px;text-align:center">COLOR</th>
-              <th style="padding:8px;text-align:center">ESCANEO</th>
-              <th style="padding:8px;text-align:center">A3</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="padding:6px">
-                <input id="cNegro" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
-              </td>
-              <td style="padding:6px">
-                <input id="cColor" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
-              </td>
-              <td style="padding:6px">
-                <input id="cEscaneo" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
-              </td>
-              <td style="padding:6px">
-                <input id="cA3" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div><button id="btnGuardarConteo" onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">Guardar Conteo</button></div>
-  </div>
-</div>
-
-
-    <!-- 4 INVENTARIO -->
-    <div id="pg-inventarios" class="page">
-      <div class="card">
-        <h3>📦 Toma de Inventario</h3>
-        <div class="info-text purple">📦 Aquí realizas la verificación física de existencias. Filtra por bodega y busca por código de producto, código alterno o nombre. El sistema te muestra el saldo teórico según inventarios.txt. Úsalo para comparar stock físico vs sistema, detectar productos críticos con saldo ≤2 y tomar decisiones de reposición.</div>
-        <div class="grid2" style="margin-top:12px">
-          <div><label>Bodega</label><select id="fBod" class="form-control" onchange="renderInventarios()"><option value="">Todas</option></select></div>
-          <div><label>Buscar</label><input id="fTxt" class="form-control" placeholder="Producto, Alterno, Nombre" oninput="renderInventarios()"></div>
-        </div>
-        <p style="font-size:12px;margin-top:12px;font-weight:700">Mostrando <span id="invCount">0</span> productos</p>
-        <div class="table-wrap"><table><thead><tr><th>Bodega</th><th>Producto</th><th>Alterno</th><th>Nombre</th><th>Saldo</th></tr></thead><tbody id="invBody"></tbody></table></div>
-      </div>
-    </div>
-  </main>
-
-  <footer class="app-footer">© 2026 DT Soluciones Informáticas - Desarrollado para ECOLOIMP S.A.</footer>
-</div>
-
-<script src="js/app.js?v=142"></script>
-<script src="js/jspdf.min.js"></script>
-<script src="js/visita.js?v=200"></script>
-<script src="js/conteo.js?v=200"></script>
-<script src="js/inventario.js?v=142"></script>
-
-<script>
-// FIX CONTEO MOVIL - un solo disparo al cambiar cliente
-(function(){
-  function cargar(){
-    // Limpiar el "Cargando clientes..." que conteo.js deja pegado en #cInfoCliente
-    var info=document.getElementById('cInfoCliente');
-    var sel2=document.getElementById('cCliente');
-    if(info && sel2 && sel2.value){
-      var txt=sel2.options[sel2.selectedIndex]?sel2.options[sel2.selectedIndex].text:'';
-      setTimeout(function(){ if(info.textContent.indexOf('Cargando')!==-1) info.textContent='Cliente: '+txt; }, 400);
-    }
-    if(typeof conteoCargarImpresoras==='function'){
-      try{ conteoCargarImpresoras(); }catch(e){ console.log('conteo error',e); }
+    if (esCelular) {
+      tr.innerHTML =
+        '<td style="text-align:center"><button type="button" class="btn-sel-impresora ' + (ya ? 'modificar' : '') + '" onclick="event.stopPropagation();conteoSeleccionarImpresora(\'' + serie.replace(/'/g, "\\'") + '\')">' + (ya ? '✏️ MODIFICAR' : '📝 SELECCIONAR') + '</button></td>' +
+        '<td><b style="color:#18A957;font-size:16px;white-space:nowrap">' + serie + '</b></td>' +
+        '<td style="font-weight:700;font-size:13px">' + modelo + '</td>' +
+        '<td style="text-align:center;font-size:18px">' + iconoHecha + '</td>';
     } else {
-      var d=document.getElementById('debugConteo');
-      if(d) d.textContent='conteo.js no cargó. Recarga con Ctrl+Shift+R / borra caché.';
+      tr.innerHTML =
+        '<td style="text-align:center">' + badgeHecha + '</td>' +
+        '<td style="font-weight:800;color:#0f172a;white-space:nowrap">' + modelo + '</td>' +
+        '<td><b style="color:#18A957;white-space:nowrap">' + serie + '</b></td>' +
+        '<td style="color:#334155;white-space:nowrap">' + sucursal + '</td>' +
+        '<td style="color:#334155;white-space:nowrap">' + area + '</td>' +
+        '<td style="color:#64748b;white-space:nowrap">' + ubic + '</td>' +
+        '<td style="text-align:center"><button type="button" class="btn-sel-impresora ' + (ya ? 'modificar' : '') + '" onclick="event.stopPropagation();conteoSeleccionarImpresora(\'' + serie.replace(/'/g, "\\'") + '\')">' + (ya ? '✏️ MODIFICAR' : '📝 INGRESAR CONTEO') + '</button></td>';
     }
+    tbody.appendChild(tr);
+  });
+}
+
+// ✅ UN SOLO FORZAR, NO DOS
+function conteoForzarCargar() { conteoCargarImpresoras(); }
+
+// ---------- 3. SELECCIONAR ----------
+function conteoSeleccionarImpresora(serie) {
+  const codigo = document.getElementById('cCliente')?.value.trim() || '';
+  if (!codigo) { alert('Primero selecciona un cliente.'); return; }
+  conteoImpresoraSel = String(serie).trim();
+  document.querySelectorAll('#listaImpresorasConteo tr').forEach((tr, idx) => {
+    tr.style.background = idx % 2 === 0 ? '#fff' : '#f8fafc';
+    tr.style.outline = 'none';
+  });
+  const fila = document.querySelector('#listaImpresorasConteo tr[data-serie="' + CSS.escape(conteoImpresoraSel) + '"]');
+  if (fila) { fila.style.background = '#f0fdf4'; fila.style.outline = '2px solid #18A957'; }
+  const imp = conteoImpresorasActual.find(i => String(i.serie || i.serial || i.id || '') === conteoImpresoraSel) || {};
+  const modelo = imp.modelo || imp.marca || 'Impresora';
+  const cab = document.getElementById('cImpresoraSel');
+  if (cab) cab.textContent = '🖨️ ' + modelo + ' | Serie: ' + conteoImpresoraSel + ' | ' + codigo;
+  const form = document.getElementById('formConteo');
+  if (form) form.style.display = 'block';
+  const ya = conteoBuscarGuardado(codigo, conteoImpresoraSel);
+  document.getElementById('cNegro').value = ya ? ya.negro : '';
+  document.getElementById('cColor').value = ya ? ya.color : '';
+  document.getElementById('cEscaneo').value = ya ? ya.escaneo : '';
+  document.getElementById('cA3').value = ya ? ya.a3 : '';
+  document.getElementById('cObs').value = ya ? (ya.obs || '') : '';
+  const f = document.getElementById('cFecha');
+  if (f && !f.value) f.value = conteoFechaLocal();
+  const btnGuardar = document.querySelector('#formConteo button');
+  if (btnGuardar) {
+    btnGuardar.textContent = ya ? '✏️ Actualizar Conteo' : '💾 Guardar Conteo';
+    btnGuardar.style.background = ya ? '#f59e0b' : '#18A957';
   }
-  var sel=document.getElementById('cCliente');
-  if(!sel) return;
-  var timer=null;
-  function onCambio(){
-    clearTimeout(timer);
-    // pequeño delay para que el picker de celular ya haya cerrado y el value sea el nuevo
-    timer=setTimeout(cargar, 80);
-  }
-  sel.addEventListener('change', onCambio);
-  sel.addEventListener('input', onCambio);
-  // El botón VER IMPRESORAS usa la misma función, sin doble llamada
-  var btn=document.querySelector('button[onclick="conteoForzarCargar()"]');
-  if(btn){
-    btn.removeAttribute('onclick');
-    btn.addEventListener('click', function(e){ e.preventDefault(); cargar(); });
-  }
-})();
-</script>
-</body>
-|
-</html>
+  document.getElementById('cNegro')?.focus();
+  if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function conteoGetKey(codigo) {
+  const user = (typeof getUsuarioActual === 'function' ? getUsuarioActual() : 'tecnico') || 'tecnico';
+  return 'conteos_' + user + '_' + codigo;
+}
+function conteoGetLista(codigo) {
+  try { return JSON.parse(localStorage.getItem(conteoGetKey(codigo)) || '[]'); } catch (e) { return []; }
+}
+function conteoBuscarGuardado(codigo, serie) {
+  const fecha = document.getElementById('cFecha')?.value || conteoFechaLocal();
+  const lista = conteoGetLista(codigo);
+  return lista.find(c => String(c.serie) === String(serie) && String(c.fecha) === String(fecha)) || null;
+}
+
+// ---------- 4. GUARDAR ----------
+function conteoGuardar() {
+  const codigo = document.getElementById('cCliente')?.value.trim() || '';
+  if (!codigo) { alert('Selecciona un cliente.'); return; }
+  if (!conteoImpresoraSel) { alert('Toca una impresora de la tabla.'); return; }
+  const negro = parseInt(document.getElementById('cNegro')?.value || '0', 10) || 0;
+  const color = parseInt(document.getElementById('cColor')?.value || '0', 10) || 0;
+  const escaneo = parseInt(document.getElementById('cEscaneo')?.value || '0', 10) || 0;
+  const a3 = parseInt(document.getElementById('cA3')?.value || '0', 10) || 0;
+  const fecha = document.getElementById('cFecha')?.value || conteoFechaLocal();
+  const obs = document.getElementById('cObs')?.value.trim() || '';
+  if (negro === 0 && color === 0 && escaneo === 0 && a3 === 0) { alert('Ingresa al menos un conteo.'); return; }
+  const sel = document.getElementById('cCliente');
+  const nombreCliente = sel.selectedIndex >= 0 ? (sel.options[sel.selectedIndex].dataset.nombre || '') : '';
+  const key = conteoGetKey(codigo);
+  let lista = conteoGetLista(codigo);
+  const idxExistente = lista.findIndex(c => String(c.serie) === String(conteoImpresoraSel) && String(c.fecha) === String(fecha));
+  const esActualizacion = idxExistente !== -1;
+  const registro = { cliente: codigo, clienteNombre: nombreCliente, serie: conteoImpresoraSel, negro, color, escaneo, a3, fecha, obs, creado: new Date().toISOString() };
+  if (esActualizacion) lista[idxExistente] = registro; else lista.push(registro);
+  localStorage.setItem(key, JSON.stringify(lista));
+  ['cNegro', 'cColor', 'cEscaneo', 'cA3', 'cObs'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  if (typeof mostrarModalDinamico === 'function') {
+    mostrarModalDinamico((esActualizacion ? '✏️ Conteo Actualizado' : '✅ Conteo Guardado') + ' | ' + codigo + ' - ' + conteoImpresoraSel, 'Negro: <b>' + negro + '</b> • Color: <b>' + color + '</b> • Escaneo: <b>' + escaneo + '</b> • A3: <b>' + a3 + '</b><br>Fecha: <b>' + fecha + '</b>', esActualizacion ? '#f59e0b' : '#18A957');
+  } else { alert(esActualizacion ? 'Actualizado' : 'Guardado ' + conteoImpresoraSel); }
+  conteoMostrarGuardados();
+  conteoCargarImpresoras();
+}
+
+function conteoMostrarGuardados() {
+  const div = document.getElementById('listaConteosGuardados');
+  if (!div) return;
+  const codigo = document.getElementById('cCliente')?.value.trim() || '';
+  if (!codigo) { div.innerHTML = ''; return; }
+  const key = 'conteos_' + (typeof getUsuarioActual === 'function' ? getUsuarioActual() : 'tecnico') + '_' + codigo;
+  let lista = [];
+  try { lista = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { lista = []; }
+  if (!lista.length) { div.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:13px;padding:10px">Sin conteos guardados para este cliente</div>'; return; }
+  div.innerHTML = '<div style="font-weight:800;font-size:13px;margin-bottom:6px">📋 Conteos guardados (' + lista.length + ')</div>';
+  lista.slice().reverse().forEach(c => {
+    const item = document.createElement('div');
+    item.style.cssText = 'background:#fff;border:1px solid #e2e8f0;border-left:4px solid #18A957;border-radius:10px;padding:10px;font-size:13px';
+    item.innerHTML = '<b>' + c.serie + '</b> • ' + c.fecha + '<br>⚫ ' + c.negro + ' • 🎨 ' + c.color + ' • 📄 ' + c.escaneo + ' • 📐 ' + c.a3 + (c.obs ? '<br>📝 ' + c.obs : '');
+    div.appendChild(item);
+  });
+}
+
+// ---------- INICIO - UN SOLO LISTENER, UN SOLO POLLING ----------
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(conteoCargarClientes, 300);
+  setTimeout(conteoCargarTecnicos, 300);
+});
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'cCliente') conteoCargarImpresoras();
+}, true);
+document.addEventListener('blur', (e) => {
+  if (e.target && e.target.id === 'cCliente') setTimeout(conteoCargarImpresoras, 200);
+}, true);
+setInterval(() => {
+  const pg = document.getElementById('pg-conteo');
+  const sel = document.getElementById('cCliente');
+  const tbody = document.getElementById('listaImpresorasConteo');
+  if (!pg || !sel || !tbody) return;
+  const visible = pg.offsetParent !== null || getComputedStyle(pg).display !== 'none';
+  if (!visible) return;
+  if (sel.options.length <= 1) { conteoCargarClientes(); return; }
+  const textoTabla = tbody.innerText || '';
+  const tablaVacia = textoTabla.includes('Selecciona un cliente') || textoTabla.includes('Cargando impresoras') || tbody.children.length === 0;
+  if (sel.value && tablaVacia) conteoCargarImpresoras();
+  const selTec = document.getElementById('cTecnico');
+  if (selTec && selTec.options.length <= 1) conteoCargarTecnicos();
+}, 1000);
+
+window.conteoCargarClientes = conteoCargarClientes;
+window.conteoCargarTecnicos = conteoCargarTecnicos;
+window.conteoCargarImpresoras = conteoCargarImpresoras;
+window.conteoForzarCargar = conteoForzarCargar;
+window.conteoSeleccionarImpresora = conteoSeleccionarImpresora;
+window.conteoGuardar = conteoGuardar;
+window.conteoFechaLocal = conteoFechaLocal;
