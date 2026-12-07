@@ -128,7 +128,7 @@ function conteoCargarImpresoras() {
 
     if (esCelular) {
       tr.innerHTML =
-        '<td style="text-align:center"><button type="button" class="btn-sel-impresora ' + (ya ? 'modificar' : '') + '" onclick="event.stopPropagation();conteoSeleccionarImpresora(\'' + serie.replace(/'/g, "\\'") + '\')">' + (ya ? '✏️ MODIFICAR' : '📝 SELECCIONAR') + '</button></td>' +
+        '<td style="text-align:center"><button type="button" class="btn-sel-impresora ' + (ya ? 'modificar' : '') + '" onclick="event.stopPropagation();conteoSeleccionarImpresora(\'' + serie.replace(/'/g, "\\'") + '\')">' + (ya ? '✏️' : '📝') + '</button></td>' +
         '<td><b style="color:#18A957;font-size:16px;white-space:nowrap">' + serie + '</b></td>' +
         '<td style="font-weight:700;font-size:13px">' + modelo + '</td>' +
         '<td style="text-align:center;font-size:18px">' + iconoHecha + '</td>';
