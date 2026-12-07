@@ -243,6 +243,128 @@ function conteoMostrarGuardados() {
   });
 }
 
+function conteoDatos(){
+  var fecha=document.getElementById('cFecha')?.value||'';
+  var tecSel=document.getElementById('cTecnico');
+  var tecnico=tecSel&&tecSel.selectedIndex>=0?tecSel.options[tecSel.selectedIndex].text:'';
+  var cliSel=document.getElementById('cCliente');
+  var cliente=cliSel&&cliSel.selectedIndex>=0?cliSel.options[cliSel.selectedIndex].text:'';
+  var codigo=cliSel?cliSel.value:'';
+  var obs=document.getElementById('cObs')?.value||'';
+  var usuario=document.getElementById('uName')?.textContent?.trim()||document.getElementById('uUsuario')?.textContent?.trim()||'';
+  var usuarioCod=document.getElementById('uUsuario')?.textContent?.trim()||'';
+  var rol=document.getElementById('uRole')?.textContent?.trim()||'';
+  // Conteos guardados: 1) por fila usando conteoBuscarGuardado si existe, 2) conteo actual del form
+  var filas=[];
+  document.querySelectorAll('#listaImpresorasConteo tr').forEach(function(tr){
+    var celdas=tr.querySelectorAll('td');
+    if(!celdas.length) return;
+    // En PC: [HECHA][MODELO][SERIE][SUC][AREA][UBIC][BTN] | En celular: [BTN][SERIE][MODELO][✅]
+    var serie=tr.dataset.serie||'';
+    var modelo='', suc='-', area='-', ubic='-';
+    if(celdas.length>=7){ modelo=celdas[1].textContent.trim(); serie=serie||celdas[2].textContent.trim(); suc=celdas[3].textContent.trim(); area=celdas[4].textContent.trim(); ubic=celdas[5].textContent.trim(); }
+    else if(celdas.length>=4){ serie=serie||celdas[1].textContent.trim(); modelo=celdas[2].textContent.trim(); }
+    if(!serie||serie.indexOf('Selecciona')!==-1) return;
+    var g=null;
+    try{ if(typeof conteoBuscarGuardado==='function') g=conteoBuscarGuardado(codigo, serie); }catch(e){}
+    // Si no hay guardado, revisar si es la impresora que está en el form ahora
+    var esActual=document.getElementById('cImpresoraSel')?.textContent?.indexOf(serie)!==-1;
+    if(!g && esActual){
+      g={negro:document.getElementById('cNegro')?.value||0,color:document.getElementById('cColor')?.value||0,escaneo:document.getElementById('cEscaneo')?.value||0,a3:document.getElementById('cA3')?.value||0};
+    }
+    if(!g) return;
+    var negro=g.negro??g.Negro??g.black??0, color=g.color??g.Color??0, esc=g.escaneo??g.Escaneo??g.scan??0, a3=g.a3??g.A3??0;
+    filas.push({serie:serie,modelo:modelo,suc:suc,area:area,ubic:ubic,negro:negro,color:color,escaneo:esc,a3:a3});
+  });
+  // Si no hay filas por tabla (p.ej. solo se llenó el form), usar el form
+  if(!filas.length){
+    var selTxt=document.getElementById('cImpresoraSel')?.textContent?.trim()||'';
+    if(selTxt){ filas.push({serie:selTxt,modelo:'',suc:'-',area:'-',ubic:'-',negro:document.getElementById('cNegro')?.value||0,color:document.getElementById('cColor')?.value||0,escaneo:document.getElementById('cEscaneo')?.value||0,a3:document.getElementById('cA3')?.value||0}); }
+  }
+  return {fecha:fecha,tecnico:tecnico,cliente:cliente,codigo:codigo,obs:obs,usuario:usuario,usuarioCod:usuarioCod,rol:rol,filas:filas};
+}
+function conteoLogoDataURL(){
+  return new Promise(function(res){
+    var img=new Image(); img.crossOrigin='anonymous';
+    img.onload=function(){ try{ var c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight; c.getContext('2d').drawImage(img,0,0); res(c.toDataURL('image/png')); }catch(e){ res(null); } };
+    img.onerror=function(){ res(null); };
+    img.src='img/logo.png';
+    setTimeout(function(){ res(null); }, 1500);
+  });
+}
+async function conteoGenerarPDF(accion){
+  var d=conteoDatos();
+  var msg=document.getElementById('msgConteo');
+  if(!d.cliente||!d.codigo){ if(msg) msg.textContent='⚠ Selecciona primero el cliente.'; return null; }
+  if(!d.filas.length){ if(msg) msg.textContent='⚠ No hay conteos guardados para este cliente. Guarda al menos una impresora.'; return null; }
+  if(!window.jspdf||!window.jspdf.jsPDF){ if(msg) msg.textContent='⚠ No cargó jsPDF (js/jspdf.min.js).'; return null; }
+  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  var logo=await conteoLogoDataURL();
+  // Encabezado como en Visita
+  doc.setFillColor(15,23,42); doc.rect(0,0,210,32,'F');
+  if(logo){ try{ doc.addImage(logo,'PNG',10,5,22,22,undefined,'FAST'); }catch(e){} }
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(16);
+  doc.text('ECOLOIMP S.A.', 36, 14);
+  doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(148,163,184);
+  doc.text('ECOLOGIA EN IMPRESION S.A.  -  REPORTE DE CONTEO DE IMPRESIONES', 36, 21);
+  doc.setTextColor(255,255,255); doc.setFontSize(9); doc.text('Fecha: '+(d.fecha||'-'), 150, 14);
+  // Datos
+  var y=40;
+  doc.setTextColor(15,23,42); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Datos del Conteo', 10, y); y+=7;
+  doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  var lineas=[['Cliente:',d.cliente],['Codigo:',d.codigo],['Tecnico:',d.tecnico||'-'],['Fecha:',d.fecha||'-'],['Observacion:',d.obs||'-'],['Registrado por:', (d.usuario||d.usuarioCod||'-')+(d.rol?'  ('+d.rol+')':'')]];
+  lineas.forEach(function(l){ doc.setFont('helvetica','bold'); doc.text(l[0],10,y); doc.setFont('helvetica','normal'); doc.text(String(l[1]),38,y); y+=6; });
+  y+=3;
+  // Tabla
+  doc.setFillColor(15,23,42); doc.rect(10,y,190,8,'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(8);
+  doc.text('SERIE',12,y+5.5); doc.text('MODELO',45,y+5.5); doc.text('NEGRO',95,y+5.5); doc.text('COLOR',118,y+5.5); doc.text('ESCANEO',140,y+5.5); doc.text('A3',168,y+5.5); doc.text('TOTAL',182,y+5.5);
+  y+=10; doc.setTextColor(15,23,42); doc.setFont('helvetica','normal');
+  var totN=0,totC=0,totE=0,totA=0;
+  d.filas.forEach(function(f){
+    if(y>265){ doc.addPage(); y=15; }
+    var n=Number(f.negro)||0,c=Number(f.color)||0,e=Number(f.escaneo)||0,a=Number(f.a3)||0;
+    totN+=n; totC+=c; totE+=e; totA+=a;
+    doc.text(String(f.serie).substring(0,18),12,y);
+    doc.text(String(f.modelo).substring(0,22),45,y);
+    doc.text(String(n),95,y); doc.text(String(c),118,y); doc.text(String(e),140,y); doc.text(String(a),168,y);
+    doc.setFont('helvetica','bold'); doc.text(String(n+c+e+a),182,y); doc.setFont('helvetica','normal');
+    y+=6;
+    if(f.suc&&f.suc!=='-'){ doc.setFontSize(7); doc.setTextColor(100,116,139); doc.text('Suc: '+f.suc+'  Area: '+f.area+'  Ubic: '+f.ubic,12,y); doc.setTextColor(15,23,42); doc.setFontSize(10); y+=5; }
+  });
+  y+=3; doc.setDrawColor(15,23,42); doc.line(10,y,200,y); y+=6;
+  doc.setFont('helvetica','bold'); doc.text('TOTALES:',45,y); doc.text(String(totN),95,y); doc.text(String(totC),118,y); doc.text(String(totE),140,y); doc.text(String(totA),168,y); doc.text(String(totN+totC+totE+totA),182,y);
+  y+=14; doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  doc.text('__________________________', 10, y); doc.text('__________________________', 120, y); y+=6;
+  doc.setFontSize(8); doc.text('Firma Tecnico: '+(d.tecnico||''),10,y); doc.text('Firma Cliente',120,y);
+  y+=8; doc.setFontSize(7); doc.setTextColor(100,116,139); doc.text('Generado por '+(d.usuario||d.usuarioCod||'usuario')+'  -  ECOLOIMP S.A.  -  DT Soluciones Informaticas',10,y);
+  var nombre='Conteo_'+(d.codigo||'cliente')+'_'+(d.fecha||'sin-fecha')+'.pdf';
+  if(accion==='ver'){ doc.save(nombre); if(msg) msg.textContent='✅ PDF generado: '+nombre; }
+  return {doc:doc,nombre:nombre,datos:d};
+}
+async function conteoVerPDF(){ await conteoGenerarPDF('ver'); }
+async function conteoGuardarYEnviarCorreo(){
+  var msg=document.getElementById('msgConteo');
+  // 1) Si el form de conteo está abierto, guardar ese conteo primero con tu función actual
+  var form=document.getElementById('formConteo');
+  if(form && form.style.display!=='none'){
+    try{ if(typeof conteoGuardar==='function') conteoGuardar(); }catch(e){}
+    await new Promise(function(r){ setTimeout(r,400); });
+  }
+  // 2) Generar PDF
+  var r=await conteoGenerarPDF('correo');
+  if(!r) return;
+  // 3) Enviar correo como en Visita: descarga PDF + abre correo con el resumen (el PDF queda descargado para adjuntar)
+  r.doc.save(r.nombre);
+  var d=r.datos;
+  var cuerpo='REPORTE DE CONTEO - ECOLOIMP S.A.%0A%0ACliente: '+encodeURIComponent(d.cliente)+'%0AFecha: '+encodeURIComponent(d.fecha)+'%0ATecnico: '+encodeURIComponent(d.tecnico)+'%0ARegistrado por: '+encodeURIComponent(d.usuario||d.usuarioCod)+'%0AObservacion: '+encodeURIComponent(d.obs||'-')+'%0A%0A'+d.filas.map(function(f){ return 'Serie '+f.serie+' | Negro '+f.negro+' | Color '+f.color+' | Escaneo '+f.escaneo+' | A3 '+f.a3; }).join('%0A')+'%0A%0ASe adjunta PDF: '+encodeURIComponent(r.nombre);
+  var para=(document.getElementById('cEmail')?.value||'').trim();
+  window.location.href='mailto:'+para+'?subject='+encodeURIComponent('Conteo - '+d.cliente+' - '+d.fecha)+'&body='+cuerpo;
+  if(msg) msg.textContent='✅ Conteo guardado, PDF descargado y correo abierto. Adjunta el PDF '+r.nombre+' en el correo.';
+}
+
+
+
 // ---------- INICIO - UN SOLO LISTENER, UN SOLO POLLING ----------
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(conteoCargarClientes, 300);
