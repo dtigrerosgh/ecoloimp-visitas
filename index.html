@@ -321,10 +321,19 @@ table td{font-size:12.5px!important;line-height:1.4!important}
       setTimeout(function(){ if(info.textContent.indexOf('Cargando')!==-1) info.textContent='Cliente: '+txt; }, 400);
     }
     if(typeof conteoCargarImpresoras==='function'){
-      try{ conteoCargarImpresoras(); }catch(e){ console.log('conteo error',e); }
+      try{ conteoCargarImpresoras(); }catch(e){ var d2=document.getElementById('debugConteo'); if(d2) d2.textContent='Error en conteo.js: '+e.message; }
     } else {
+      // No rendirse: intentar cargar conteo.js de nuevo con anti-caché
       var d=document.getElementById('debugConteo');
-      if(d) d.textContent='conteo.js no cargó. Recarga con Ctrl+Shift+R / borra caché.';
+      if(d) d.textContent='⏳ conteo.js no estaba cargado, intentando cargarlo de nuevo...';
+      var s=document.createElement('script');
+      s.src='js/conteo.js?v='+Date.now();
+      s.onload=function(){
+        if(typeof conteoCargarImpresoras==='function'){ if(d) d.textContent=''; conteoCargarImpresoras(); }
+        else if(d) d.textContent='conteo.js cargó pero no trae conteoCargarImpresoras. Revisa que el archivo no tenga error de sintaxis.';
+      };
+      s.onerror=function(){ if(d) d.textContent='❌ No se encontró js/conteo.js. Revisa que la carpeta js esté junto al index.html y que el archivo se llame exactamente conteo.js (minúsculas).'; };
+      document.body.appendChild(s);
     }
   }
   var sel=document.getElementById('cCliente');
