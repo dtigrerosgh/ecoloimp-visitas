@@ -303,11 +303,11 @@ table td{font-size:12.5px!important;line-height:1.4!important}
   <footer class="app-footer">© 2026 DT Soluciones Informáticas - Desarrollado para ECOLOIMP S.A.</footer>
 </div>
 
-<script src="js/app.js?v=142"></script>
+<script src="js/app.js?v=202"></script>
 <script src="js/jspdf.min.js"></script>
-<script src="js/visita.js?v=200"></script>
-<script src="js/conteos.js?v=200"></script>
-<script src="js/inventario.js?v=142"></script>
+<script src="js/visita.js?v=202"></script>
+<script src="js/conteos.js?v=202"></script>
+<script src="js/inventario.js?v=202"></script>
 
 <script>
 // FIX CONTEO MOVIL - un solo disparo al cambiar cliente
@@ -325,14 +325,14 @@ table td{font-size:12.5px!important;line-height:1.4!important}
     } else {
       // No rendirse: intentar cargar conteo.js de nuevo con anti-caché
       var d=document.getElementById('debugConteo');
-      if(d) d.textContent='⏳ conteo.js no estaba cargado, intentando cargarlo de nuevo...';
+      if(d) d.textContent='⏳ conteos.js no estaba cargado, intentando cargarlo de nuevo...';
       var s=document.createElement('script');
       s.src='js/conteos.js?v='+Date.now();
       s.onload=function(){
         if(typeof conteoCargarImpresoras==='function'){ if(d) d.textContent=''; conteoCargarImpresoras(); }
-        else if(d) d.textContent='conteo.js cargó pero no trae conteoCargarImpresoras. Revisa que el archivo no tenga error de sintaxis.';
+        else if(d) d.textContent='conteos.js cargó pero no trae conteoCargarImpresoras. Revisa que el archivo no tenga error de sintaxis.';
       };
-      s.onerror=function(){ if(d) d.textContent='❌ No se encontró js/conteo.js. Revisa que la carpeta js esté junto al index.html y que el archivo se llame exactamente conteo.js (minúsculas).'; };
+      s.onerror=function(){ if(d) d.textContent='❌ No se encontró js/conteos.js. Revisa que la carpeta js esté junto al index.html y que el archivo se llame exactamente conteos.js (minúsculas).'; };
       document.body.appendChild(s);
     }
   }
