@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">}
+<meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -166,133 +166,143 @@
     <span style="color:#94a3b8">Puedes agregar varias impresoras del mismo cliente antes de enviar. Al enviar se limpian solo las visitas de ese cliente.</span>
   </div>
 </div>
-
-    <label style="margin-top:12px">1️⃣ Seleccione Cliente</label>
-    <!-- <select id="vCliente" class="form-control" onchange="filtrarImpresorasCliente()"> -->
-    <select id="vCliente" class="form-control" onchange="filtrarImpresorasCliente()">         
+    <label>1 Seleccione Cliente</label>
+    <select id="vCliente" class="form-control" onchange="filtrarImpresorasCliente()">
       <option value="">-- Seleccione un cliente --</option>
     </select>
     <div id="debugDispositivo" style="font-size:11px;color:#64748b;padding:4px"></div>
     <div style="margin-top:15px">
       <div id="listaImpresoras"></div>
-      <div id="datosImpresoraSeleccionada" class="printer-details-card"></div>  
+      <div id="datosImpresoraSeleccionada" class="printer-details-card"></div>
       <div id="formDatosVisita"></div>
       <div id="listaVisitasSesion"></div>
       <div id="historialVisitas" style="margin-top:20px"></div>
     </div>
-
     <div id="firmaCliente">
       <div style="border:2px solid #000;border-radius:12px;padding:12px;background:#f8fafc">
-    
-    <!-- TITULO A LA IZQ - BOTON LIMPIAR A LA DERECHA -->
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <b style="font-size:13px">✍️ FIRMA DE CONFORMIDAD</b>
-      <button onclick="limpiarFirma()" type="button" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:5px 12px;font-weight:700;cursor:pointer;align-items: end;">🧹 Limpiar</button>
-    </div>
-
-    <canvas id="canvasFirma" width="600" height="250" style="width:100%;height:180px;border:2px dashed #94a3b8;border-radius:8px;touch-action:none;background:#fff;display:block"></canvas>
-    <div id="estadoFirma" style="font-size:11px;color:#64748b;margin-top:6px">Si no firma aquí, quedará la línea para firmar a mano en el PDF</div>
-  </div>
-
-  <!-- NOMBRE Y EMAIL EN UNA SOLA LINEA CON LABEL -->
-  <div id="bloqueAutoriza" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;width:100%;box-sizing:border-box">
-    <div style="width:100%;box-sizing:border-box">
-      <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Nombre del cliente que autoriza</label>
-      <input id="vAutoriza" placeholder="Ej: Juan Perez" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px">
-    </div>
-    <div style="width:100%;box-sizing:border-box">
-      <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Copia Email</label>
-      <input id="vEmail" placeholder="cliente@empresa.com" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e2e8f0;border-radius:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <b style="font-size:13px">FIRMA DE CONFORMIDAD</b>
+          <button onclick="limpiarFirma()" type="button" style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:5px 12px;font-weight:700;cursor:pointer">Limpiar</button>
+        </div>
+        <canvas id="canvasFirma" width="600" height="250" style="width:100%;height:180px;border:2px dashed #94a3b8;border-radius:8px;touch-action:none;background:#fff;display:block"></canvas>
+        <div id="estadoFirma" style="font-size:11px;color:#64748b;margin-top:6px">Si no firma aqui, quedara la linea para firmar a mano en el PDF</div>
+      </div>
+    <div id="bloqueAutoriza" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;width:100%">
+      <div>
+        <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Nombre del cliente que autoriza</label>
+        <input id="vAutoriza" placeholder="Ej: Juan Perez" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px">
+      </div>
+      <div>
+        <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Copia Email</label>
+        <input id="vEmail" placeholder="cliente@empresa.com" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px">
+      </div>
     </div>
   </div>
-</div>
-
-<div style="width:100%;box-sizing:border-box"></div>
-  <button onclick="enviarCorreoVisita()" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;font-weight:800">✅ Graba Archivos y Envia Correo</button>
-</div>
-
-<div id="vMessage" style="margin-top:10px;font-size:13px;font-weight:700;"></div>
+    <button onclick="enviarCorreoVisita()" style="width:100%;margin-top:12px;padding:12px;border-radius:10px;font-weight:800">Graba Archivos y Envia Correo</button>
+    <div id="vMessage" style="margin-top:10px;font-size:13px;font-weight:700"></div>
+  </div>
 </div>
 
 <!-- 3 CONTEO -->
 <div id="pg-conteo" class="page">
   <div class="card">
-<div style="background:#18A957;color:#fff;padding:14px;border-radius:14px 14px 0 0;font-weight:900;text-align:center;font-size:16px">🖨️ ECOLOIMP - Conteos</div>
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px">
-  <div style="font-weight:900;font-size:14px;margin-bottom:10px">📋 Datos del Conteo</div>
-
-  <div class="gridFechaTecnico">
+<!-- ===== DESCRIPCIÓN DE LA PÁGINA - CONTEOS ===== -->
+<div style="background:#0f172a;border-radius:14px;padding:16px;margin-bottom:12px;color:#fff">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div style="background:#18A957;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">🖨</div>
     <div>
-      <label style="font-weight:800;font-size:12px">📅 FECHA</label>
-      <input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px;background:#fff">
+      <div style="font-weight:900;font-size:17px;line-height:1.1">ECOLOIMP S.A. - Conteos</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:2px">Conteo de impresiones por cliente e impresora</div>
     </div>
-    <div>
-      <label style="font-weight:800;font-size:12px">👨‍🔧 TÉCNICO</label>
-      <div style="display:flex;gap:6px;margin-top:4px">
-        <select id="cTecnico" onclick="conteoCargarTecnicos()" onfocus="conteoCargarTecnicos()" style="flex:1;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-          <option value="">-- Seleccione Técnico --</option>
-        </select>
+  </div>
+  <p style="margin:12px 0 0 0;font-size:13.5px;line-height:1.5;color:#e2e8f0">
+    En esta página registra el <b style="color:#fff">conteo de impresiones realizado</b> en cada impresora del cliente seleccionado.
+    Selecciona la fecha, el técnico y el cliente, elige la impresora de la lista, llena los 4 conteos y guarda.
+    Al guardar, el conteo queda registrado para ese cliente.
+  </p>
+  <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+    <span style="background:#18A957;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">1⃣ FECHA Y TÉCNICO</span>
+    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">2⃣ ELIGE CLIENTE</span>
+    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">3⃣ ELIGE IMPRESORA</span>
+    <span style="background:#334155;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800">4⃣ LLENA Y GUARDA</span>
+  </div>
+  <div style="margin-top:12px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.5;color:#cbd5e1">
+    <b style="color:#fff">⚫ Negro</b> &nbsp;•&nbsp; <b style="color:#fff">🎨 Color</b> &nbsp;•&nbsp; <b style="color:#fff">📄 Escaneo</b> &nbsp;•&nbsp; <b style="color:#fff">📐 A3</b><br>
+    <span style="color:#94a3b8">Puedes guardar varias impresoras del mismo cliente una por una. Si ya tiene conteo, el botón cambia a Modificar.</span>
+  </div>
+</div>    
+    <div style="background:#18A957;color:#fff;padding:14px;border-radius:14px 14px 0 0;font-weight:900;text-align:center;font-size:16px">ECOLOIMP - Conteos</div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px">
+      <div style="font-weight:900;font-size:14px;margin-bottom:10px">Datos del Conteo</div>
+      <div class="gridFechaTecnico">
+        <div><label style="font-weight:800;font-size:12px">FECHA</label><input id="cFecha" type="date" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px"></div>
+        <div><label style="font-weight:800;font-size:12px">TECNICO</label>
+          <select id="cTecnico" onclick="conteoCargarTecnicos()" onfocus="conteoCargarTecnicos()" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+            <option value="">-- Seleccione Tecnico --</option>
+          </select>
+          <div id="cInfoTecnicos" style="font-size:11px;color:#64748b;margin-top:4px"></div>
+        </div>
       </div>
-      <div id="cInfoTecnicos" style="font-size:11px;color:#64748b;margin-top:4px"></div>
+      <div style="margin-top:10px">
+        <label style="font-weight:800;font-size:12px">OBSERVACION</label>
+        <input id="cObs" placeholder="Opcional - Ej: Toner bajo, Atasco..." style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px">
+      </div>
     </div>
-  </div>
 
-  <div style="margin-top:10px">
-    <label style="font-weight:800;font-size:12px">📝 OBSERVACIÓN</label>
-    <input id="cObs" placeholder="Opcional - Ej: Toner bajo, Atasco..." style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px">
-  </div>
-  <!-- ❌ BORRADO el segundo <div id="cInfoTecnicos"> que tenías aquí duplicado -->
-</div>
-  </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
+      <label style="font-weight:800;font-size:12px">CLIENTE</label>
+      <select id="cCliente" onchange="conteoCargarImpresoras()" onblur="setTimeout(conteoCargarImpresoras,200)" style="width:100%;margin-top:6px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
+        <option value="">-- Seleccione Cliente --</option>
+      </select>
+      <button onclick="conteoForzarCargar()" style="width:100%;margin-top:10px;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px">VER IMPRESORAS DE ESTE CLIENTE</button>
+      <div id="cInfoCliente" style="margin-top:8px;font-size:13px;color:#64748b"></div>
+      <div id="debugConteo" style="margin-top:6px;font-size:11px;color:#ef4444;white-space:pre-wrap"></div>
+    </div>
 
-  <!-- 2. SELECCIONAR CLIENTE -->
-  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
-    <label style="font-weight:800;font-size:12px">👤 CLIENTE</label>
-    <!--<select id="cCliente" onchange="conteoCargarImpresoras()" oninput="conteoCargarImpresoras()" style="width:100%;margin-top:6px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">-->
-    <select id="cCliente" onchange="conteoCargarImpresoras()" onblur="setTimeout(conteoCargarImpresoras,200)" style="width:100%;margin-top:6px;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px">
-      <option value="">-- Seleccione Cliente --</option>
-    </select>
-    <button onclick="conteoForzarCargar()" style="width:100%;margin-top:10px;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:14px;font-weight:900;font-size:15px">🔍 VER IMPRESORAS DE ESTE CLIENTE</button>
-    <div id="cInfoCliente" style="margin-top:8px;font-size:13px;color:#64748b"></div>
-    <div id="debugConteo" style="margin-top:6px;font-size:11px;color:#ef4444;white-space:pre-wrap"></div>
-  </div>
-
-  <!-- 3. LISTA DE IMPRESORAS -->
-<!-- ✅ TABLA IMPRESORAS - PC Y CELULAR -->
-<div id="cInfoImpresoras" style="margin-top:12px;font-size:13px;color:#18A957;font-weight:800"></div>
-
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-top:8px;overflow:hidden;overflow-x:auto">
-  <table id="tablaImpresorasConteo" style="width:100%;border-collapse:collapse;min-width:520px">
-    <thead id="theadImpresorasConteo"></thead>
-    <tbody id="listaImpresorasConteo">
-      <tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td></tr>
-    </tbody>
-  </table>
-</div>
-
-  <!-- 4. FORM - SOLO LOS 4 CONTEOS + GUARDAR -->
-  <div id="formConteo" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
-    <div id="cImpresoraSel" style="background:#0f172a;color:#fff;padding:12px;border-radius:10px;font-weight:800;text-align:center"></div>
-    <div style="overflow-x:auto;margin-top:12px">
-      <table style="width:100%;border-collapse:collapse;min-width:520px">
-        <thead><tr style="background:#0f172a;color:#fff">
-          <th style="padding:8px;text-align:center;font-size:11px">⚫ NEGRO</th>
-          <th style="padding:8px;text-align:center;font-size:11px">🎨 COLOR</th>
-          <th style="padding:8px;text-align:center;font-size:11px">📄 ESCANEO</th>
-          <th style="padding:8px;text-align:center;font-size:11px">📐 A3</th>
-        </tr></thead>
-        <tbody><tr>
-          <td style="padding:6px"><input id="cNegro" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-          <td style="padding:6px"><input id="cColor" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-          <td style="padding:6px"><input id="cEscaneo" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-          <td style="padding:6px"><input id="cA3" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center"></td>
-        </tr></tbody>
+    <div id="cInfoImpresoras" style="margin-top:12px;font-size:13px;color:#18A957;font-weight:800"></div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-top:8px;overflow:hidden;overflow-x:auto">
+      <table id="tablaImpresorasConteo" style="width:100%;border-collapse:collapse;min-width:520px">
+        <thead id="theadImpresorasConteo"></thead>
+        <tbody id="listaImpresorasConteo">
+          <tr>
+            <td colspan="7" style="text-align:center;color:#94a3b8;padding:16px">Selecciona un cliente para ver sus impresoras</td>
+          </tr>
+        </tbody>
       </table>
     </div>
-    <button id="btnGuardarConteo" onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">💾 Guardar Conteo</button>
+    <div id="formConteo" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
+      <div id="cImpresoraSel" style="background:#0f172a;color:#fff;padding:12px;border-radius:10px;font-weight:800;text-align:center"></div>
+      <div style="overflow-x:auto;margin-top:12px">
+        <table style="width:100%;border-collapse:collapse;min-width:520px">
+          <thead>
+            <tr style="background:#0f172a;color:#fff">
+              <th style="padding:8px;text-align:center">NEGRO</th>
+              <th style="padding:8px;text-align:center">COLOR</th>
+              <th style="padding:8px;text-align:center">ESCANEO</th>
+              <th style="padding:8px;text-align:center">A3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:6px">
+                <input id="cNegro" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
+              </td>
+              <td style="padding:6px">
+                <input id="cColor" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
+              </td>
+              <td style="padding:6px">
+                <input id="cEscaneo" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
+              </td>
+              <td style="padding:6px">
+                <input id="cA3" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div><button id="btnGuardarConteo" onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">Guardar Conteo</button></div>
   </div>
-
 </div>
+
 
     <!-- 4 INVENTARIO -->
     <div id="pg-inventarios" class="page">
