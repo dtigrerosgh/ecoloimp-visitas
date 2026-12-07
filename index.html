@@ -285,6 +285,18 @@ table td{font-size:12.5px!important;line-height:1.4!important}
       <button id="btnGuardarConteo" onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">💾 Guardar Conteo</button>
     </div>
   </div>
+  <div id="accionesConteo" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
+    <div style="font-weight:900;font-size:14px;margin-bottom:10px">📤 Finalizar Conteo</div>
+    <div>
+      <label style="font-weight:800;font-size:12px">📧 CORREO PARA ENVIAR (opcional)</label>
+      <input id="cEmail" placeholder="administracion@ecoloimp.com" style="width:100%;margin-top:4px;padding:12px;border:2px solid #e2e8f0;border-radius:10px">
+    </div>
+    <div class="grid-acciones-conteo">
+      <button onclick="conteoGuardarYEnviarCorreo()" style="background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:15px">✅ Guardar y Enviar Correo</button>
+      <button onclick="conteoVerPDF()" style="background:#0f172a;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:15px">📄 Ver PDF</button>
+    </div>
+    <div id="msgConteo" style="margin-top:10px;font-size:13px;font-weight:700;color:#0f172a"></div>
+  </div>
 </div>
 
 
