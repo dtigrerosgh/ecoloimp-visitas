@@ -302,7 +302,7 @@ async function conteoGenerarPDF(accion){
   var logo=await conteoLogoDataURL();
   // Encabezado como en Visita
   doc.setFillColor(15,23,42); doc.rect(0,0,210,32,'F');
-  if(logo){ try{ doc.addImage(logo,'PNG',10,5,22,22,undefined,'FAST'); }catch(e){} }
+  if(logo){ try{ doc.addImage(logo,'PNG',10,5,32,32,undefined,'FAST'); }catch(e){} }
   doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(16);
   doc.text('ECOLOIMP S.A.', 36, 14);
   doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(148,163,184);
@@ -319,10 +319,10 @@ async function conteoGenerarPDF(accion){
   doc.setFillColor(15,23,42); doc.rect(10,y,190,8,'F');
   doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(8);
   doc.text('SERIE',12,y+5.5); doc.text('MODELO',45,y+5.5); doc.text('NEGRO',95,y+5.5); doc.text('COLOR',118,y+5.5); doc.text('ESCANEO',140,y+5.5); doc.text('A3',168,y+5.5); doc.text('TOTAL',182,y+5.5);
-  y+=10; doc.setTextColor(15,23,42); doc.setFont('helvetica','normal');
+  y+=11; doc.setTextColor(15,23,42); doc.setFont('helvetica','normal');
   var totN=0,totC=0,totE=0,totA=0;
   d.filas.forEach(function(f){
-    if(y>265){ doc.addPage(); y=15; }
+    if(y>265){ doc.addPage(); y=16; }
     var n=Number(f.negro)||0,c=Number(f.color)||0,e=Number(f.escaneo)||0,a=Number(f.a3)||0;
     totN+=n; totC+=c; totE+=e; totA+=a;
     doc.text(String(f.serie).substring(0,18),12,y);
@@ -340,6 +340,7 @@ async function conteoGenerarPDF(accion){
   y+=8; doc.setFontSize(7); doc.setTextColor(100,116,139); doc.text('Generado por '+(d.usuario||d.usuarioCod||'usuario')+'  -  ECOLOIMP S.A.  -  DT Soluciones Informaticas',10,y);
   var nombre='Conteo_'+(d.codigo||'cliente')+'_'+(d.fecha||'sin-fecha')+'.pdf';
   if(accion==='ver'){ doc.save(nombre); if(msg) msg.textContent='✅ PDF generado: '+nombre; }
+  window.open(doc.output('bloburl'),'_blank');
   return {doc:doc,nombre:nombre,datos:d};
 }
 async function conteoVerPDF(){ await conteoGenerarPDF('ver'); }
