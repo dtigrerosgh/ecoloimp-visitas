@@ -9,45 +9,26 @@
 <title>ECOLOIMP S.A.</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  *{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif !important}
-  body{font-size:14px; line-height:1.5; letter-spacing:-.2px; -webkit-font-smoothing:antialiased}
-  input, select, textarea, button{font-family:'Inter',system-ui,sans-serif !important; font-size:13px !important}
-  table th{font-size:11px !important; letter-spacing:.5px !important; font-weight:800 !important}
-  table td{font-size:12.5px !important; line-height:1.4 !important}
-  *{box-sizing:border-box !important}
-  @media (max-width:768px){
-      #bloqueAutoriza{grid-template-columns:1fr !important}
-   #bloqueAutoriza input{width:100% !important}
-  }
-  /* ✅ GRID IMPRESORAS - PC Y CELULAR */
-.grid-impresoras{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin-top:12px;
-}
-.card-impresora{
-  background:#fff;
-  border:2px solid #e2e8f0;
-  border-radius:14px;
-  padding:14px;
-  cursor:pointer;
-  transition:all .15s;
-}
-.card-impresora:active{ transform:scale(.98); border-color:#18A957; }
-.card-impresora.tiene-conteo{ background:#f0fdf4; border-color:#86efac; }
-.card-impresora .serie{ font-size:19px; font-weight:900; color:#18A957; word-break:break-all; }
-.card-impresora .modelo{ font-size:13px; font-weight:800; color:#0f172a; margin-top:4px; }
-.card-impresora .ubic{ font-size:12px; color:#64748b; margin-top:2px; }
-.card-impresora .btn{ margin-top:12px; background:#18A957; color:#fff; border:0; border-radius:10px; padding:12px; width:100%; font-weight:900; font-size:14px; }
-.card-impresora .btn.modificar{ background:#f59e0b; }
-
-@media (max-width:768px){
-  .grid-impresoras{ grid-template-columns:1fr; }
-  .card-impresora{ padding:16px; }
-  .card-impresora .serie{ font-size:22px; }
-  .card-impresora .btn{ padding:14px; font-size:15px; }
-}
+*{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif!important;box-sizing:border-box!important}
+body{font-size:14px;line-height:1.5;letter-spacing:-.2px;-webkit-font-smoothing:antialiased}
+input,select,textarea,button{font-family:'Inter',system-ui,sans-serif!important;font-size:13px!important}
+table th{font-size:11px!important;letter-spacing:.5px!important;font-weight:800!important}
+table td{font-size:12.5px!important;line-height:1.4!important}
+.gridFechaTecnico{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:768px){#bloqueAutoriza{grid-template-columns:1fr!important}#bloqueAutoriza input{width:100%!important}.gridFechaTecnico{grid-template-columns:1fr}.grid-impresoras{grid-template-columns:1fr}.card-impresora{padding:16px}.card-impresora .serie{font-size:22px}.card-impresora .btn{padding:14px;font-size:15px}}
+#tablaImpresorasConteo{width:100%;border-collapse:collapse}
+#listaImpresorasConteo td,#theadImpresorasConteo th{white-space:normal;word-break:break-word}
+@media(max-width:768px){#tablaImpresorasConteo{min-width:0!important;width:100%!important}}
+.btn-sel-impresora{background:#18A957;color:#fff;border:0;border-radius:10px;padding:10px 12px;font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer}.btn-sel-impresora.modificar{background:#f59e0b}
+.grid-impresoras{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.card-impresora{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;cursor:pointer;transition:all .15s}
+.card-impresora:active{transform:scale(.98);border-color:#18A957}
+.card-impresora.tiene-conteo{background:#f0fdf4;border-color:#86efac}
+.card-impresora .serie{font-size:19px;font-weight:900;color:#18A957;word-break:break-all}
+.card-impresora .modelo{font-size:13px;font-weight:800;color:#0f172a;margin-top:4px}
+.card-impresora .ubic{font-size:12px;color:#64748b;margin-top:2px}
+.card-impresora .btn{margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:10px;padding:12px;width:100%;font-weight:900;font-size:14px}
+.card-impresora .btn.modificar{background:#f59e0b}
 </style>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -324,11 +305,46 @@
 
 <script src="js/app.js?v=142"></script>
 <script src="js/jspdf.min.js"></script>
-<script src="js/visita.js?v=142"></script>
-<script src="js/conteo.js?v=149"></script>
+<script src="js/visita.js?v=200"></script>
+<script src="js/conteo.js?v=200"></script>
 <script src="js/inventario.js?v=142"></script>
 
-
+<script>
+// FIX CONTEO MOVIL - un solo disparo al cambiar cliente
+(function(){
+  function cargar(){
+    // Limpiar el "Cargando clientes..." que conteo.js deja pegado en #cInfoCliente
+    var info=document.getElementById('cInfoCliente');
+    var sel2=document.getElementById('cCliente');
+    if(info && sel2 && sel2.value){
+      var txt=sel2.options[sel2.selectedIndex]?sel2.options[sel2.selectedIndex].text:'';
+      setTimeout(function(){ if(info.textContent.indexOf('Cargando')!==-1) info.textContent='Cliente: '+txt; }, 400);
+    }
+    if(typeof conteoCargarImpresoras==='function'){
+      try{ conteoCargarImpresoras(); }catch(e){ console.log('conteo error',e); }
+    } else {
+      var d=document.getElementById('debugConteo');
+      if(d) d.textContent='conteo.js no cargó. Recarga con Ctrl+Shift+R / borra caché.';
+    }
+  }
+  var sel=document.getElementById('cCliente');
+  if(!sel) return;
+  var timer=null;
+  function onCambio(){
+    clearTimeout(timer);
+    // pequeño delay para que el picker de celular ya haya cerrado y el value sea el nuevo
+    timer=setTimeout(cargar, 80);
+  }
+  sel.addEventListener('change', onCambio);
+  sel.addEventListener('input', onCambio);
+  // El botón VER IMPRESORAS usa la misma función, sin doble llamada
+  var btn=document.querySelector('button[onclick="conteoForzarCargar()"]');
+  if(btn){
+    btn.removeAttribute('onclick');
+    btn.addEventListener('click', function(e){ e.preventDefault(); cargar(); });
+  }
+})();
+</script>
 </body>
 |
 </html>
