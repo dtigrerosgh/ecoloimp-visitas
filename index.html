@@ -327,7 +327,7 @@ table td{font-size:12.5px!important;line-height:1.4!important}
       var d=document.getElementById('debugConteo');
       if(d) d.textContent='⏳ conteo.js no estaba cargado, intentando cargarlo de nuevo...';
       var s=document.createElement('script');
-      s.src='js/conteo.js?v='+Date.now();
+      s.src='js/conteos.js?v='+Date.now();
       s.onload=function(){
         if(typeof conteoCargarImpresoras==='function'){ if(d) d.textContent=''; conteoCargarImpresoras(); }
         else if(d) d.textContent='conteo.js cargó pero no trae conteoCargarImpresoras. Revisa que el archivo no tenga error de sintaxis.';
