@@ -16,10 +16,6 @@ table th{font-size:11px!important;letter-spacing:.5px!important;font-weight:800!
 table td{font-size:12.5px!important;line-height:1.4!important}
 .gridFechaTecnico{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:768px){#bloqueAutoriza{grid-template-columns:1fr!important}#bloqueAutoriza input{width:100%!important}.gridFechaTecnico{grid-template-columns:1fr}.grid-impresoras{grid-template-columns:1fr}.card-impresora{padding:16px}.card-impresora .serie{font-size:22px}.card-impresora .btn{padding:14px;font-size:15px}}
-#tablaImpresorasConteo{width:100%;border-collapse:collapse}
-#listaImpresorasConteo td,#theadImpresorasConteo th{white-space:normal;word-break:break-word}
-@media(max-width:768px){#tablaImpresorasConteo{min-width:0!important;width:100%!important}}
-.btn-sel-impresora{background:#18A957;color:#fff;border:0;border-radius:10px;padding:10px 12px;font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer}.btn-sel-impresora.modificar{background:#f59e0b}
 .grid-impresoras{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .card-impresora{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;cursor:pointer;transition:all .15s}
 .card-impresora:active{transform:scale(.98);border-color:#18A957}
@@ -29,6 +25,20 @@ table td{font-size:12.5px!important;line-height:1.4!important}
 .card-impresora .ubic{font-size:12px;color:#64748b;margin-top:2px}
 .card-impresora .btn{margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:10px;padding:12px;width:100%;font-weight:900;font-size:14px}
 .card-impresora .btn.modificar{background:#f59e0b}
+
+/* TARJETAS INGRESO CONTEO - PC: 4 en fila, CELULAR: 2x2 */
+.grid-conteo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.card-conteo{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:12px;text-align:center}
+.card-conteo label{display:block;font-weight:900;font-size:12px;letter-spacing:.5px;margin-bottom:8px;color:#0f172a}
+.card-conteo input{width:100%;padding:14px 6px;border:2px solid #e2e8f0;border-radius:10px;font-size:20px;font-weight:900;text-align:center;background:#fff}
+.card-conteo.negro label{color:#0f172a}.card-conteo.color label{color:#db2777}.card-conteo.escaneo label{color:#2563eb}.card-conteo.a3 label{color:#059669}
+@media(max-width:768px){
+  .grid-conteo{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card-conteo{padding:14px 10px}
+  .card-conteo input{font-size:22px;padding:16px 6px}
+  /* La lista de impresoras en celular también como tarjeta, sin tocar conteo.js */
+  #tablaImpresorasConteo{min-width:0!important;width:100%!important}
+}
 </style>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -251,36 +261,29 @@ table td{font-size:12.5px!important;line-height:1.4!important}
         </tbody>
       </table>
     </div>
+
     <div id="formConteo" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px">
       <div id="cImpresoraSel" style="background:#0f172a;color:#fff;padding:12px;border-radius:10px;font-weight:800;text-align:center"></div>
-      <div style="overflow-x:auto;margin-top:12px">
-        <table style="width:100%;border-collapse:collapse;min-width:520px">
-          <thead>
-            <tr style="background:#0f172a;color:#fff">
-              <th style="padding:8px;text-align:center">NEGRO</th>
-              <th style="padding:8px;text-align:center">COLOR</th>
-              <th style="padding:8px;text-align:center">ESCANEO</th>
-              <th style="padding:8px;text-align:center">A3</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="padding:6px">
-                <input id="cNegro" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
-              </td>
-              <td style="padding:6px">
-                <input id="cColor" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
-              </td>
-              <td style="padding:6px">
-                <input id="cEscaneo" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
-              </td>
-              <td style="padding:6px">
-                <input id="cA3" type="number" placeholder="0" inputmode="numeric" style="width:100%;padding:12px 6px;border:2px solid #e2e8f0;border-radius:8px;font-size:16px;font-weight:800;text-align:center">
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div><button id="btnGuardarConteo" onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">Guardar Conteo</button></div>
+      <div class="grid-conteo">
+        <div class="card-conteo negro">
+          <label>⚫ NEGRO</label>
+          <input id="cNegro" type="number" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="card-conteo color">
+          <label>🎨 COLOR</label>
+          <input id="cColor" type="number" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="card-conteo escaneo">
+          <label>📄 ESCANEO</label>
+          <input id="cEscaneo" type="number" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="card-conteo a3">
+          <label>📐 A3</label>
+          <input id="cA3" type="number" placeholder="0" inputmode="numeric">
+        </div>
+      </div>
+      <button id="btnGuardarConteo" onclick="conteoGuardar()" style="width:100%;margin-top:12px;background:#18A957;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">💾 Guardar Conteo</button>
+    </div>
   </div>
 </div>
 
