@@ -130,7 +130,7 @@ console.log('CODIGO ACTUAL:', codigoClienteActual());
 console.log('PRIMEROS 5:', todas1.slice(0,5));
 console.log('CLIENTES ÚNICOS:', [...new Set(todas1.map(i=>i.cliente))].slice(0,20));
 console.log('CÓDIGOS ÚNICOS:', [...new Set(todas1.map(i=>i.codigo))].slice(0,20));
-  
+
   if(typeof mostrarListaVisitasSesion === 'function') mostrarListaVisitasSesion();
   const cont = document.getElementById('listaImpresoras');
 
@@ -694,6 +694,15 @@ function confirmarEliminarVisita(){
 window.confirmarEliminarVisita = confirmarEliminarVisita;
 
 
+function limpiarHistorialVisitas(){
+  var usuario = getUsuarioActual();           // el logueado
+  var clienteCodigo = codigoClienteActual(); // el de #vCliente
+  var key = getKeyVisitas(usuario, clienteCodigo);
+  localStorage.removeItem(key);               // borra TODAS las de ese cliente+usuario
+  sessionStorage.removeItem(key);
+  // + limpia #historialVisitas y #listaVisitasSesion en pantalla
+}
+
  // if(!confirm('¿Eliminar esta visita?')) return;
  // const usuario=getUsuarioActual();
  // const clienteCodigo = codigoClienteActual();
@@ -838,6 +847,8 @@ async function enviarCorreoVisita(){
         // ===== LIMPIAR MEMORIA CON LA LLAVE ORIGINAL, ANTES DE BORRAR LA VARIABLE =====
     const cantidad = lista.length;
     localStorage.removeItem(key);
+    limpiarHistorialVisitas();
+    mostrarListaVisitasSesion()
     console.log('🧹 Limpieza:', key, cantidad, 'visitas');
 
     // 1. Limpiar variables
@@ -1156,7 +1167,14 @@ window.eliminarVisita=eliminarVisita;
 window.procesarFotos=procesarFotos; 
 window.generarPDFTodas=generarPDFTodas; 
 window.getNombreUsuario=getNombreUsuario;
-document.addEventListener('DOMContentLoaded', async()=>{ await cargarUsuariosTxt(); await cargarLogo(); const sel=document.getElementById('vCliente'); if(sel) sel.addEventListener('change', filtrarImpresorasCliente); mostrarListaVisitasSesion(); });
+
+document.addEventListener('DOMContentLoaded', async()=>{ 
+  await cargarUsuariosTxt(); 
+  await cargarLogo(); 
+  const sel=document.getElementById('vCliente'); 
+  if(sel) sel.addEventListener('change', filtrarImpresorasCliente); mostrarListaVisitasSesion(); 
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(iniciarFirma, 500);
   });
