@@ -842,7 +842,7 @@ async function enviarCorreoVisita(){
     });
 
     if(!resp.ok) throw new Error('El correo no se envió, código ' + resp.status);
-    //if(elMsg){ elMsg.style.color = "green"; elMsg.textContent = "✅ Enviado a Administracion y Servicio con copia a " + emailCliente; }
+    if(elMsg){ elMsg.style.color = "green"; elMsg.textContent = "✅ Enviado a Administracion y Servicio con copia a " + emailCliente; }
     
         // ===== LIMPIAR MEMORIA CON LA LLAVE ORIGINAL, ANTES DE BORRAR LA VARIABLE =====
     const cantidad = lista.length;
@@ -885,7 +885,7 @@ async function enviarCorreoVisita(){
     if(typeof mostrarListaVisitasSesion === 'function') mostrarListaVisitasSesion();
 
     alertaExito('✅ ECOLOIMP', 'Correo enviado. Se limpiaron ' + cantidad + ' visitas de ' + clienteCodigo  + ' de la memoria. Ya puedes seguir con otro cliente.');
-
+    elMsg.textContent = ""
   }catch(err){
     console.error(err);
     alertaError('❌ ECOLOIMP','Error: ' + err.message);
