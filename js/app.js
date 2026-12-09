@@ -26,6 +26,8 @@ async function cargarTxt(ruta){
   }catch(e){ console.log('Error cargando '+ruta,e); return []; }
 }
 
+function getTecnicoUsuario(){ const u=getUsuarioActual(); if(cacheUsuarios&&cacheUsuarios[u]) return cacheUsuarios[u]; try{ const m=JSON.parse(localStorage.getItem('ecoloimp_usuarios_map')||'{}'); if(m[u]) return m[u]; }catch(e){} return document.getElementById('uName')?.innerText?.trim()||u; }
+
 async function initApp(){
   const status = document.getElementById('loadStatus');
   const btn = document.getElementById('btnLogin');
@@ -36,7 +38,7 @@ async function initApp(){
     const u = await cargarTxt('./data/usuarios.txt');
     DB.usuarios = u.map(l=>{ 
       const p=l.split(';'); 
-      return {usuario:p[0]?.trim(), pass:p[1]?.trim(), nombre:p[2]?.trim(), tipo:p[3]?.trim(), tecnico:p[3]?.trim()} }).filter(x=>x.usuario);
+      return {usuario:p[0]?.trim(), pass:p[1]?.trim(), nombre:p[2]?.trim(), tipo:p[3]?.trim(), tecnico:p[4]?.trim()} }).filter(x=>x.usuario);
     
     // CLIENTES
     const c = await cargarTxt('./data/clientes.txt');
@@ -170,6 +172,7 @@ function login(){
   document.getElementById('uUsuario').textContent=user.usuario;
   document.getElementById('uName').textContent=user.nombre||user.usuario;
   document.getElementById('uRole').textContent=user.tipo||'';
+  document.getElementById('uTecnico').textContent=user.tecnico||'';
   document.getElementById('welcomeName').textContent=user.nombre||user.usuario;
   showPage('bienvenida');
 }
@@ -207,6 +210,38 @@ function cerrarDrawer(){
 }
 // Para que no falle si algo llama a toggleMenu viejo
 function toggleMenu(){}
+
+function getNombreTecnico(codigoBuscado) {
+  if (!codigoBuscado) return '';
+  let cod = String(codigoBuscado).trim();
+  // Si viene "014 - Aaron Rugel", nos quedamos solo con "014"
+  if (cod.includes(' - ')) cod = cod.split(' - ')[0].trim();
+  //cod = cod.toUpperCase().replace(/^0+/, ''); // "014" -> "14" para comparar sin ceros
+
+  if (typeof DB === 'undefined' || !DB.tecnicos || !DB.tecnicos.length) return cod;
+
+  for (const t of DB.tecnicos) {
+    let codigo = '', nombre = '';
+    if (typeof t === 'string') {
+      // Formato string: "014 - Aaron Rugel" o "Aaron Rugel"
+      const partes = t.split(' - ');
+      if (partes.length >= 2) { codigo = partes[0].trim(); nombre = partes.slice(1).join(' - ').trim(); }
+      else { nombre = t.trim(); codigo = ''; }
+    } else {
+      // Formato objeto: { codigo:"014", nombre:"Aaron Rugel" }
+      codigo = String(t.codigo || '').trim();
+      nombre = String(t.nombre || '').trim();
+    }
+    //const codigoLimpio = codigo.toUpperCase().replace(/^0+/, '');
+    // Compara por código sin ceros, o por nombre directo
+    const codigoLimpio = codigo.toUpperCase();
+    if ((codigoLimpio && codigoLimpio === cod) || nombre.toUpperCase() === String(codigoBuscado).trim().toUpperCase()) {
+      console.log(' TECNICO: ' + nombre);
+      return nombre;
+    }
+  }
+  return String(codigoBuscado).trim(); // Si no lo encontró, devuelve lo que le pasaste
+}
 
 // ===== MODAL DINÁMICO QUE REEMPLAZA A TODOS LOS alert() =====
 function mostrarModalDinamico(tituloDinamico, mensaje, colorFondo){
