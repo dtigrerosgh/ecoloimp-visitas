@@ -302,17 +302,23 @@ async function conteoGenerarPDF(accion){
   var logo=await conteoLogoDataURL();
   // Encabezado como en Visita
   doc.setFillColor(15,23,42); doc.rect(0,0,210,32,'F');
-  if(logo){ try{ doc.addImage(logo,'PNG',10,5,32,32,undefined,'FAST'); }catch(e){} }
+  if(logo){ try{ doc.addImage(logo,'PNG',10,5,55,14,undefined,'FAST'); }catch(e){} }
   doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(16);
-  doc.text('ECOLOIMP S.A.', 36, 14);
+  doc.text('ECOLOIMP S.A.', 46, 14);
   doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(148,163,184);
-  doc.text('ECOLOGIA EN IMPRESION S.A.  -  REPORTE DE CONTEO DE IMPRESIONES', 36, 21);
+  doc.text('ECOLOGIA EN IMPRESION S.A.  -  REPORTE DE CONTEO DE IMPRESIONES', 46, 21);
   doc.setTextColor(255,255,255); doc.setFontSize(9); doc.text('Fecha: '+(d.fecha||'-'), 150, 14);
   // Datos
   var y=40;
   doc.setTextColor(15,23,42); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Datos del Conteo', 10, y); y+=7;
   doc.setFont('helvetica','normal'); doc.setFontSize(10);
-  var lineas=[['Cliente:',d.cliente],['Codigo:',d.codigo],['Tecnico:',d.tecnico||'-'],['Fecha:',d.fecha||'-'],['Observacion:',d.obs||'-'],['Registrado por:', (d.usuario||d.usuarioCod||'-')+(d.rol?'  ('+d.rol+')':'')]];
+  var lineas=[
+    ['Cliente:',d.cliente],
+    ['Tecnico:',d.tecnico||'-'],
+    ['Fecha:',d.fecha||'-'],
+    ['Observacion:',d.obs||'-'],
+    ['Registrado por:', (d.usuario||d.usuarioCod||'-')+(d.rol?'  ('+d.rol+')':'')]
+  ];
   lineas.forEach(function(l){ doc.setFont('helvetica','bold'); doc.text(l[0],10,y); doc.setFont('helvetica','normal'); doc.text(String(l[1]),38,y); y+=6; });
   y+=3;
   // Tabla
