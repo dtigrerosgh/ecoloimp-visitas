@@ -1096,7 +1096,8 @@ function generarPDFConVisitas(listaForzada, modo){
     doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(0);
     doc.text('FIRMA DE CONFORMIDAD - CLIENTE', tableX+3, y+5.5);
 
-    if(v.firma && v.firma.length > 100){
+    //if(v.firma && v.firma.length > 100){
+    if(v.firma){
       try{
         let fmt = v.firma.includes('png') ? 'PNG' : 'JPEG';
         let imgW = 60, imgH = 20;
