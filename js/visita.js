@@ -417,8 +417,8 @@ async function mostrarFormularioVisita(){
         </div>
         <div id="previewFotos" style="margin-top:10px"></div>
     </div>`;
-const elVTecnico = document.getElementById('vTecnico');
-  elVTecnico.value = xTecnico //+ ' - ' + nombreTecnico; // "014     
+ const elVTecnico = document.getElementById('vTecnico');
+  elVTecnico.value = xTecnico; //+ ' - ' + nombreTecnico; // "014     
   setTimeout(iniciarFirma,120);
 }
 
