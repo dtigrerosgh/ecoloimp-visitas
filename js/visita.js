@@ -332,10 +332,10 @@ window.seleccionarImpresora = seleccionarImpresora;
 async function mostrarFormularioVisita(){
   const esCelular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 768;
   const cols = esCelular ? '1fr' : '1fr 1fr';
-
+  const xTecnico = document.getElementById('uTecnico')?.textContent?.trim()||'';
+  const nombreTecnico = getNombreTecnico(xTecnico);
   const hoy=new Date().toISOString().split('T')[0]; 
   const ahora=new Date().toTimeString().slice(0,5); 
-
   const tecRaw = (DB.tecnicos || []).map(t => {
   const cod = (t.codigo || '').toString().trim();
   const nom = (t.nombre || '').trim();
@@ -349,8 +349,6 @@ async function mostrarFormularioVisita(){
   return `<option value="${cod}">${cod} - ${nom}</option>`;
   }).join('');
 
-
-
   const trabRaw = (DB.trabajos || []).map(t => {
   const cod = (t.codigo || '').toString().trim();
   const nom = (t.nombre || '').trim();
@@ -363,6 +361,8 @@ async function mostrarFormularioVisita(){
     const nom = (p[1]||p[0]||'').trim();
     return `<option value="${cod}">${cod} - ${nom}</option>`;
   }).join('');
+
+
 
   document.getElementById('formDatosVisita').innerHTML=`
   <div style="margin-top:12px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;width:100%;max-width:100%;box-sizing:border-box;overflow:hidden">    <div style="padding:14px;background:#73D17D;display:flex;justify-content:space-between;align-items:center"><b>📑INGRESO DE DATOS VISITA TECNICA visitas</b></div>
@@ -417,6 +417,8 @@ async function mostrarFormularioVisita(){
         </div>
         <div id="previewFotos" style="margin-top:10px"></div>
     </div>`;
+const elVTecnico = document.getElementById('vTecnico');
+  elVTecnico.value = xTecnico //+ ' - ' + nombreTecnico; // "014     
   setTimeout(iniciarFirma,120);
 }
 
